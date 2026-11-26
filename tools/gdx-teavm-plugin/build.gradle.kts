@@ -85,7 +85,7 @@ gradlePlugin {
 easyPublishing {
     groupId = libs.versions.gdxTeavmGroup
     releaseVersion = libs.versions.gdxTeavmRelease
-    snapshotVersion = libs.versions.gdxTeavmSnapshot
+    snapshotVersion = providers.gradleProperty("gdxTeavmSnapshot").orElse(libs.versions.gdxTeavmSnapshot)
 
     snapshotRepositoryUrl = "https://central.sonatype.com/repository/maven-snapshots/"
     releaseRepositoryUrl = "https://central.sonatype.com"

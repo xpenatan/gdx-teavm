@@ -23,13 +23,18 @@ jobs:
     steps:
       - name: Cancel Previous Runs
         uses: styfle/cancel-workflow-action@0.13.1
+        if: ${{ inputs.isRelease || !inputs.shouldUpload }}
         with:
           access_token: ${{ github.token }}
 
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Get release version
+        if: ${{ inputs.isRelease }}
         id: version
         run: |
           python3 - <<'PY'
@@ -48,6 +53,16 @@ jobs:
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
               output.write(f"value={version}\n")
           PY
+
+      - name: Set snapshot version
+        if: ${{ inputs.shouldUpload && !inputs.isRelease }}
+        id: snapshot-version
+        shell: bash
+        run: |
+          version="$(git rev-parse --short=7 HEAD)-SNAPSHOT"
+          printf 'ORG_GRADLE_PROJECT_gdxTeavmSnapshot=%s\n' "$version" >> "$GITHUB_ENV"
+          printf 'value=%s\n' "$version" >> "$GITHUB_OUTPUT"
+          printf 'Snapshot version `%s`\n' "$version" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up JDK
         uses: actions/setup-java@v5
@@ -89,7 +104,7 @@ jobs:
         uses: actions/upload-artifact@v7
         if: ${{ inputs.shouldUpload && !inputs.isRelease }}
         with:
-          name: snapshot-deploy-${{ steps.version.outputs.value }}-${{ github.run_number }}
+          name: snapshot-deploy-${{ steps.snapshot-version.outputs.value }}-${{ github.run_number }}
           path: ./build/snapshot-deploy/
 
       - name: Upload Snapshot to repository

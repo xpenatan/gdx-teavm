@@ -2,7 +2,7 @@
 
 ![Build](https://github.com/xpenatan/gdx-teavm/actions/workflows/snapshot.yml/badge.svg)
 [![Maven Central Version](https://img.shields.io/maven-central/v/com.github.xpenatan.gdx-teavm/backend-web)](https://central.sonatype.com/namespace/com.github.xpenatan.gdx-teavm)
-[![Snapshot](https://img.shields.io/badge/snapshot--SNAPSHOT-red)](https://central.sonatype.com/service/rest/repository/browse/maven-snapshots/com/github/xpenatan/gdx-teavm/)
+[![Snapshots](https://img.shields.io/badge/snapshot-commit--SNAPSHOT-red)](https://central.sonatype.com/service/rest/repository/browse/maven-snapshots/com/github/xpenatan/gdx-teavm/)
 
 `gdx-teavm` is a TeaVM backend set for running [libGDX](https://libgdx.com/) applications outside the JVM. It can generate browser builds with JavaScript or Wasm, native C projects for GLFW, experimental iOS native payloads, and Android native app builds through an Android application module.
 
@@ -15,7 +15,7 @@ The project provides two build styles:
 
 | gdx-teavm | libGDX | TeaVM  |
 |:---------:|:------:|:------:|
-| -SNAPSHOT | 1.14.2 | 0.17.0 |
+| `<commit>-SNAPSHOT` | 1.14.2 | 0.17.0 |
 |   1.6.1   | 1.14.2 | 0.15.0 |
 |   1.5.5   | 1.14.0 | 0.14.0 |
 |   1.5.4   | 1.14.0 | 0.13.1 |

@@ -43,7 +43,7 @@ pluginManagement {
 
 The gdx-teavm plugin marker is published to Maven with the library artifacts, so Gradle Plugin Portal is not required for this plugin.
 
-> **Snapshot plugin:** When using the `-SNAPSHOT` version of the Gradle plugin, also add `maven("https://central.sonatype.com/repository/maven-snapshots/")` inside `pluginManagement { repositories { ... } }` in your root `settings.gradle.kts`. Adding it only to `repositories` in `build.gradle.kts` does not enable plugin resolution.
+Snapshot versions use `<commit-hash>-SNAPSHOT`, for example `a68926f-SNAPSHOT`.
 
 ## Recommended: Gradle Plugin
 
@@ -55,7 +55,7 @@ plugins {
 }
 ```
 
-For normal projects, always use the latest released version listed in the [README status table](../README.md#status). Use `-SNAPSHOT` only when you need work-in-progress changes; snapshot builds also require the snapshot repository configured above.
+For normal projects, always use the latest released version listed in the [README status table](../README.md#status).
 
 The extension block is named `gdxTeaVM`.
 
@@ -518,7 +518,7 @@ The builder API is based on `TeaBuilder` and a concrete backend. TeaVM async sup
 
 ```kotlin
 dependencies {
-    implementation("com.github.xpenatan.gdx-teavm:backend-web:-SNAPSHOT")
+    implementation("com.github.xpenatan.gdx-teavm:backend-web:<commit-hash>-SNAPSHOT")
     implementation(project(":core"))
 }
 ```
@@ -584,7 +584,7 @@ This continues compiling the JavaScript or Wasm application, leaves an existing 
 
 ```kotlin
 dependencies {
-    implementation("com.github.xpenatan.gdx-teavm:backend-glfw:-SNAPSHOT")
+    implementation("com.github.xpenatan.gdx-teavm:backend-glfw:<commit-hash>-SNAPSHOT")
     implementation(project(":core"))
 }
 ```
