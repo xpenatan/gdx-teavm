@@ -42,7 +42,7 @@ The optional `webDefaults {}` and `nativeDefaults {}` blocks configure conventio
 
 | Property group | Supported properties |
 | --- | --- |
-| Common TeaVM | `mainClass`, `relativePathInOutputDir`, `optimization`, `debugInformation`, `fastGlobalAnalysis`, `outOfProcess`, `processMemory`, `preservedClasses` |
+| Common TeaVM | `mainClass`, `relativePathInOutputDir`, `optimization`, `asyncEnabled`, `debugInformation`, `fastGlobalAnalysis`, `outOfProcess`, `processMemory`, `preservedClasses` |
 | Generated web app | `entryPointName`, `mainClassArgs`, `webappEnabled`, `generateIndexHtml`, `htmlTitle`, `htmlWidth`, `htmlHeight`, `copyAssets`, `logoPath`, `copyLoadingAsset`, `serverPort` |
 | Common JS/Wasm output | `obfuscated`, `strict`, `sourceMap`, `sourceFilePolicy` |
 
@@ -52,7 +52,7 @@ The optional `webDefaults {}` and `nativeDefaults {}` blocks configure conventio
 
 `nativeDefaults {}` accepts:
 
-`mainClass`, `relativePathInOutputDir`, `targetFileName`, `optimization`, `debugInformation`, `fastGlobalAnalysis`, `outOfProcess`, `processMemory`, `preservedClasses`, `minHeapSizeMb`, `maxHeapSizeMb`, `heapDump`, `shortFileNames`, and `obfuscated`.
+`mainClass`, `relativePathInOutputDir`, `targetFileName`, `optimization`, `asyncEnabled`, `debugInformation`, `fastGlobalAnalysis`, `outOfProcess`, `processMemory`, `preservedClasses`, `minHeapSizeMb`, `maxHeapSizeMb`, `heapDump`, `shortFileNames`, and `obfuscated`.
 
 `outputDir`, `releasePath`, and backend-specific settings remain in `glfw {}`, `ios {}`, or `android {}`. Native platforms often use different launcher classes, so set `nativeDefaults.mainClass` only when all native targets in that module can share it.
 
@@ -68,6 +68,7 @@ The `js {}` and `wasm {}` blocks expose these TeaVM Gradle properties directly. 
 | `mainClass` | `Property<String>` | none | Fully qualified launcher class used as TeaVM main class. It must resolve from the target block or the matching defaults block for every target you build. |
 | `relativePathInOutputDir` | `Property<String>` | web `webapp`, native `c/src` | Path inside `outputDir` where TeaVM writes generated files. |
 | `optimization` | `Property<OptimizationLevel>` | `BALANCED` | TeaVM optimization level. |
+| `asyncEnabled` | `Property<Boolean>` | `true` | Enables TeaVM async support for thread operations such as `Thread.sleep` and `Object.wait`. |
 | `debugInformation` | `Property<Boolean>` | `false` | Includes TeaVM debug information when supported by the target. |
 | `fastGlobalAnalysis` | `Property<Boolean>` | `false` | Enables faster TeaVM global analysis, trading precision for speed. |
 | `outOfProcess` | `Property<Boolean>` | Web `true`, native `false` | Runs TeaVM compilation out of the Gradle process when supported by TeaVM. |

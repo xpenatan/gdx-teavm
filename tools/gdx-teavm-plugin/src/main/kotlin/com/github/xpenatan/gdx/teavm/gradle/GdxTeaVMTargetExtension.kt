@@ -29,6 +29,7 @@ open class GdxTeaVMTargetExtension internal constructor(
         mainClass.convention(defaults.mainClass)
         relativePathInOutputDir.convention(defaults.relativePathInOutputDir.orElse("webapp"))
         optimization.convention(defaults.optimization.orElse(OptimizationLevel.BALANCED))
+        asyncEnabled.convention(defaults.asyncEnabled.orElse(true))
         debugInformation.convention(defaults.debugInformation.orElse(false))
         fastGlobalAnalysis.convention(defaults.fastGlobalAnalysis.orElse(false))
         outOfProcess.convention(defaults.outOfProcess.orElse(true))
@@ -71,6 +72,10 @@ open class GdxTeaVMTargetExtension internal constructor(
      */
     val optimization: Property<OptimizationLevel>
         get() = teavmConfig.optimization as Property<OptimizationLevel>
+
+    /** Enables TeaVM async support for operations such as Thread.sleep and Object.wait. Defaults to true. */
+    val asyncEnabled: Property<Boolean>
+        get() = teavmConfig.asyncEnabled
 
     /**
      * Includes TeaVM debug information in generated output when supported by the target.
@@ -490,6 +495,10 @@ open class GdxTeaVMNativeTargetExtension @Inject constructor(
      */
     val optimization: Property<OptimizationLevel> = objects.property(OptimizationLevel::class.java)
         .convention(defaults.optimization.orElse(OptimizationLevel.BALANCED))
+
+    /** Enables TeaVM async support for operations such as Thread.sleep and Object.wait. Defaults to true. */
+    val asyncEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType)
+        .convention(defaults.asyncEnabled.orElse(true))
 
     /**
      * Includes TeaVM C debug information in generated output when supported.

@@ -5,7 +5,7 @@ gdxTeavmRelease = "1.7.0"
 gdxTeavmSnapshot = "-SNAPSHOT"
 
 libgdx = "1.14.2"
-teavm = "0.16.0"
+teavm = "0.17.0"
 jMultiplatform = "0.1.3"
 reflections = "0.10.2"
 jetty = "11.0.13"
@@ -27,6 +27,7 @@ gdxBackendLwjgl = { module = "com.badlogicgames.gdx:gdx-backend-lwjgl", version.
 gdxBackendLwjgl3 = { module = "com.badlogicgames.gdx:gdx-backend-lwjgl3", version.ref = "libgdx" }
 gdxPlatform = { module = "com.badlogicgames.gdx:gdx-platform", version.ref = "libgdx" }
 gdxBox2dCore = { module = "com.badlogicgames.gdx:gdx-box2d", version.ref = "libgdx" }
+gdxBullet = { module = "com.badlogicgames.gdx:gdx-bullet", version.ref = "libgdx" }
 gdxBox2dPlatform = { module = "com.badlogicgames.gdx:gdx-box2d-platform", version.ref = "libgdx" }
 gdxFreetypeCore = { module = "com.badlogicgames.gdx:gdx-freetype", version.ref = "libgdx" }
 gdxFreetypePlatform = { module = "com.badlogicgames.gdx:gdx-freetype-platform", version.ref = "libgdx" }

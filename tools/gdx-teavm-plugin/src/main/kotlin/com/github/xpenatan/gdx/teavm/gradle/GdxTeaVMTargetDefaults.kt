@@ -14,6 +14,7 @@ import javax.inject.Inject
  * variants cannot accidentally write to the same location.
  */
 open class GdxTeaVMWebDefaults @Inject constructor(objects: ObjectFactory) {
+    val asyncEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType)
     val mainClass: Property<String> = objects.property(String::class.java)
     val relativePathInOutputDir: Property<String> = objects.property(String::class.java)
     val optimization: Property<OptimizationLevel> = objects.property(OptimizationLevel::class.java)
@@ -48,6 +49,7 @@ open class GdxTeaVMWebDefaults @Inject constructor(objects: ObjectFactory) {
  * isolated by default.
  */
 open class GdxTeaVMNativeDefaults @Inject constructor(objects: ObjectFactory) {
+    val asyncEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType)
     val mainClass: Property<String> = objects.property(String::class.java)
     val relativePathInOutputDir: Property<String> = objects.property(String::class.java)
     val targetFileName: Property<String> = objects.property(String::class.java)

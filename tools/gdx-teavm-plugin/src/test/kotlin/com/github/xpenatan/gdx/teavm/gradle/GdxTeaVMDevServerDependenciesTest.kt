@@ -121,19 +121,19 @@ class GdxTeaVMDevServerDependenciesTest {
     @Test
     fun `repair follows a Gradle runner version substitution`() {
         val repository = temporaryFolder.newFolder("repository")
-        module(repository, "org.teavm", "teavm-devserver-runner", "0.16.0")
-        module(repository, "org.teavm", "teavm-tooling", "0.16.0")
-        module(repository, "org.teavm", "teavm-devserver", "0.16.0")
+        module(repository, "org.teavm", "teavm-devserver-runner", "0.17.0")
+        module(repository, "org.teavm", "teavm-tooling", "0.17.0")
+        module(repository, "org.teavm", "teavm-devserver", "0.17.0")
         module(repository, "commons-cli", "commons-cli", "1.11.0")
         module(repository, "org.slf4j", "slf4j-api", "2.0.16")
         val project = project(repository)
         val original = rawRunner(project, "org.teavm:teavm-devserver-runner:0.15.0")
         original.resolutionStrategy.dependencySubstitution {
             substitute(module("org.teavm:teavm-devserver-runner:0.15.0"))
-                .using(module("org.teavm:teavm-devserver-runner:0.16.0"))
+                .using(module("org.teavm:teavm-devserver-runner:0.17.0"))
         }
-        assertEquals(setOf("teavm-devserver-runner-0.16.0.jar", "teavm-tooling-0.16.0.jar",
-            "teavm-devserver-0.16.0.jar", "commons-cli-1.11.0.jar", "slf4j-api-2.0.16.jar"),
+        assertEquals(setOf("teavm-devserver-runner-0.17.0.jar", "teavm-tooling-0.17.0.jar",
+            "teavm-devserver-0.17.0.jar", "commons-cli-1.11.0.jar", "slf4j-api-2.0.16.jar"),
             devServerRunnerClasspath(project, original).files.map { it.name }.toSet())
     }
     private fun project(repository: File): Project {

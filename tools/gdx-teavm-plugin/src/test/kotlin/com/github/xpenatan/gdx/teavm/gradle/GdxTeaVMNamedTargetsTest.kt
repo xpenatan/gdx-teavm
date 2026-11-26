@@ -32,6 +32,8 @@ class GdxTeaVMNamedTargetsTest {
         assertEquals(800, extension.js.htmlWidth.get())
         assertEquals(600, extension.js.htmlHeight.get())
         assertEquals(OptimizationLevel.BALANCED, extension.js.optimization.get())
+        assertTrue((project.tasks.getByName("generateJavaScript") as GenerateJavaScriptTask).asyncEnabled.get())
+        assertTrue((project.tasks.getByName("generateC") as GenerateCTask).asyncEnabled.get())
         assertEquals(4, extension.glfw.minHeapSizeMb.get())
         assertEquals(128, extension.glfw.maxHeapSizeMb.get())
     }
@@ -79,6 +81,7 @@ class GdxTeaVMNamedTargetsTest {
             })
             extension.js("dev", Action {
                 htmlTitle.set("Development")
+                asyncEnabled.set(true)
                 serverPort.set(8181)
                 devServer(Action {
                     enabled.set(true)
@@ -88,6 +91,7 @@ class GdxTeaVMNamedTargetsTest {
                 htmlTitle.set("Release")
                 obfuscated.set(true)
             })
+            extension.webDefaults(Action { asyncEnabled.set(false) })
         }
         val extension = project.extensions.getByType(GdxTeaVMExtension::class.java)
         val targets = extension.jsTargets().associateBy { registration -> registration.name }
@@ -106,10 +110,12 @@ class GdxTeaVMNamedTargetsTest {
         val releaseCompile = project.tasks.getByName("gdx_teavm_web_js_release_compile") as GenerateJavaScriptTask
         assertEquals("example.WebMain", devCompile.mainClass.get())
         assertEquals("example.WebMain", releaseCompile.mainClass.get())
+        assertTrue(devCompile.asyncEnabled.get())
+        assertFalse(releaseCompile.asyncEnabled.get())
         assertFalse(devCompile.outputDir.get() == releaseCompile.outputDir.get())
         assertTrue(project.tasks.getByName("gdx_teavm_web_js_dev_run") is GdxTeaVMRunDevServerTask)
         assertTrue(project.tasks.getByName("gdx_teavm_web_js_release_run") is GdxTeaVMRunWebTask)
-        assertTrue(project.tasks.getByName("gdx_teavm_web_js_dev_dev_server") is DevServerTask)
+        assertTrue((project.tasks.getByName("gdx_teavm_web_js_dev_dev_server") as DevServerTask).asyncEnabled.get())
         assertTrue(dependencyNames(project, "gdx_teavm_web_js_dev_build").contains(devCompile.name))
         assertTrue(dependencyNames(project, "gdx_teavm_web_js_release_build").contains(releaseCompile.name))
     }
@@ -156,6 +162,7 @@ class GdxTeaVMNamedTargetsTest {
             })
             extension.glfw("release", Action {
                 buildType.set(GlfwBuildType.RELEASE)
+                asyncEnabled.set(false)
                 optimization.set(OptimizationLevel.BALANCED)
             })
         }
@@ -163,6 +170,8 @@ class GdxTeaVMNamedTargetsTest {
         val debugGenerate = project.tasks.getByName("gdx_teavm_glfw_debug_generate") as GenerateCTask
         val releaseGenerate = project.tasks.getByName("gdx_teavm_glfw_release_generate") as GenerateCTask
         assertEquals("example.GlfwMain", debugGenerate.mainClass.get())
+        assertTrue(debugGenerate.asyncEnabled.get())
+        assertFalse(releaseGenerate.asyncEnabled.get())
         assertEquals(64, debugGenerate.minHeapSize.get())
         assertEquals(512, releaseGenerate.maxHeapSize.get())
         assertFalse(debugGenerate.outputDir.get() == releaseGenerate.outputDir.get())
@@ -258,6 +267,7 @@ class GdxTeaVMNamedTargetsTest {
         val extension = GdxTeaVMExtension(project.objects, project)
         extension.nativeDefaults(Action {
             minHeapSizeMb.set(32)
+            asyncEnabled.set(false)
             maxHeapSizeMb.set(256)
         })
         extension.android(Action {
@@ -266,6 +276,7 @@ class GdxTeaVMNamedTargetsTest {
         })
 
         assertEquals(32, extension.android.minHeapSizeMb.get())
+        assertFalse(extension.android.asyncEnabled.get())
         assertEquals(384, extension.android.maxHeapSizeMb.get())
     }
 

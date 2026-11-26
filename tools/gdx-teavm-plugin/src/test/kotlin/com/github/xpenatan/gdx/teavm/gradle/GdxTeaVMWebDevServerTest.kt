@@ -168,6 +168,7 @@ class GdxTeaVMWebDevServerTest {
             extension.wasm(Action {
                 mainClass.set("example.WasmMain")
                 serverPort.set(8282)
+                asyncEnabled.set(false)
                 devServer(Action {
                     enabled.set(true)
                     autoReload.set(true)
@@ -188,6 +189,8 @@ class GdxTeaVMWebDevServerTest {
         assertFalse(dependencyNames(wasmRun).contains("gdx_teavm_web_wasm_build"))
         assertEquals(8181, jsDevServer.port.get())
         assertEquals(8282, wasmDevServer.port.get())
+        assertTrue(jsDevServer.asyncEnabled.get())
+        assertFalse(wasmDevServer.asyncEnabled.get())
         assertFalse(jsDevServer.autoReload.get())
         assertFalse(wasmDevServer.autoReload.get())
         assertEquals(1024, jsDevServer.processMemory.get())

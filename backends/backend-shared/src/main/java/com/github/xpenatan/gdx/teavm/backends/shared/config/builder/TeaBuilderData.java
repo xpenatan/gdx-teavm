@@ -12,6 +12,7 @@ import org.teavm.vm.TeaVMOptimizationLevel;
 public class TeaBuilderData {
     public String outputName = "app";
     public boolean obfuscated;
+    public boolean asyncEnabled = true;
     public TeaVMOptimizationLevel optimizationLevel;
     public String mainClass;
     public File releasePath;

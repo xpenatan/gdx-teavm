@@ -36,7 +36,7 @@ The `Runtime Examples` workflow publishes one `runtime-examples-proof` artifact 
 | [Basic](basic/README.md) | Core libGDX rendering, UI, assets, reflection, web, and native targets |
 | [FreeType](freetype/README.md) | FreeType extension across web and native targets |
 | [Controllers](controllers/README.md) | Controller extension across desktop, web, Android, and iOS |
-| [gdx-tests](gdx-tests/README.md) | libGDX test suite integration; enabled with `includeLibgdxSource` |
+| [gdx-tests](gdx-tests/README.md) | libGDX test suite integration, enabled with `includeGdxTests` and a matching libGDX checkout |
 
 ## TeaVM reflection configuration
 

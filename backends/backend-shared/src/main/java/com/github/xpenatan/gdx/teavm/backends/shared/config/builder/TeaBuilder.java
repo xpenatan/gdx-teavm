@@ -22,6 +22,12 @@ public class TeaBuilder {
         return this;
     }
 
+    /** Enables TeaVM async support for operations such as Thread.sleep and Object.wait. Defaults to true. */
+    public TeaBuilder setAsyncEnabled(boolean asyncEnabled) {
+        data.asyncEnabled = asyncEnabled;
+        return this;
+    }
+
     public TeaBuilder setOptimizationLevel(TeaVMOptimizationLevel optimizationLevel) {
         data.optimizationLevel = optimizationLevel;
         return this;

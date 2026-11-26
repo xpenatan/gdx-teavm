@@ -7,7 +7,7 @@ dependencies {
 }
 
 val mainClassName = "Main"
-val gdxTestsAssetsDir = file(providers.gradleProperty("gdxSourcePath").get())
+val gdxTestsAssetsDir = rootProject.file(providers.gradleProperty("gdxSourcePath").get())
     .resolve("tests/gdx-tests-android/assets")
 
 sourceSets["main"].resources.srcDirs(File("../../../core/assets"))

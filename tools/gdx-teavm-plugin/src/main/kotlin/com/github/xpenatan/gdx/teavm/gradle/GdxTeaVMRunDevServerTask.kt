@@ -275,7 +275,8 @@ abstract class GdxTeaVMRunDevServerTask : DefaultTask() {
         val url = URI("http://127.0.0.1:${port.get()}/$GDX_TEAVM_DEV_SERVER_INDEX_FILE").toURL()
         val connection = url.openConnection() as HttpURLConnection
         connection.connectTimeout = 5_000
-        connection.readTimeout = 30_000
+        // TeaVM can hold this first request until the initial Wasm compilation finishes.
+        connection.readTimeout = 120_000
         connection.useCaches = false
         try {
             val status = connection.responseCode

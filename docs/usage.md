@@ -512,7 +512,7 @@ See the [plugin property reference](plugin-properties.md) for every `gdxTeaVM` p
 
 ## Manual Builder API
 
-The builder API is based on `TeaBuilder` and a concrete backend.
+The builder API is based on `TeaBuilder` and a concrete backend. TeaVM async support is enabled by default. Call `setAsyncEnabled(false)` to opt out for an application that does not use async operations.
 
 ### Web Builder
 

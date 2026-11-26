@@ -79,6 +79,7 @@ public abstract class TeaBackend {
     private void initializeTeavmTool(TeaBuilderData data) {
         tool = new TeaVMTool();
         tool.setObfuscated(data.obfuscated);
+        tool.setAsyncEnabled(data.asyncEnabled);
         if(data.optimizationLevel != null) {
             tool.setOptimizationLevel(data.optimizationLevel);
         }

@@ -109,10 +109,13 @@ val includeTeaVMSource = providers.gradleProperty("includeTeaVMSource")
     .map { it.toBoolean() }
     .getOrElse(false)
 
-if(includeLibgdxSource) {
+val includeGdxTests = providers.gradleProperty("includeGdxTests").map { it.toBoolean() }.getOrElse(false)
+if(includeGdxTests || includeLibgdxSource) {
     include(":examples:gdx-tests:core")
     include(":examples:gdx-tests:platforms:desktop:lwjgl2")
     include(":examples:gdx-tests:platforms:web:builder")
+}
+if(includeLibgdxSource) {
     includeBuild(gdxSourcePath)
 }
 
