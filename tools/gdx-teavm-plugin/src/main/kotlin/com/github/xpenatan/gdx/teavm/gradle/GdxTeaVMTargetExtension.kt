@@ -496,7 +496,7 @@ open class GdxTeaVMNativeTargetExtension @Inject constructor(
     val optimization: Property<OptimizationLevel> = objects.property(OptimizationLevel::class.java)
         .convention(defaults.optimization.orElse(OptimizationLevel.BALANCED))
 
-    /** Enables TeaVM async support for operations such as Thread.sleep and Object.wait. Defaults to true. */
+    /** Enables TeaVM async support. Defaults to false on Android and true on other native targets. */
     val asyncEnabled: Property<Boolean> = objects.property(Boolean::class.javaObjectType)
         .convention(defaults.asyncEnabled.orElse(true))
 
@@ -651,7 +651,11 @@ open class GdxTeaVMAndroidExtension @Inject constructor(
     outputDirName: String,
     targetFileNameValue: String,
     defaults: GdxTeaVMNativeDefaults
-) : GdxTeaVMNativeTargetExtension(objects, project, outputDirName, targetFileNameValue, "android", defaults)
+) : GdxTeaVMNativeTargetExtension(objects, project, outputDirName, targetFileNameValue, "android", defaults) {
+    init {
+        asyncEnabled.convention(defaults.asyncEnabled.orElse(false))
+    }
+}
 
 open class GdxTeaVMIosExtension @Inject constructor(
     objects: ObjectFactory,

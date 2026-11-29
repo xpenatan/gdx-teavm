@@ -476,16 +476,17 @@ public class TeaAndroidView extends GLSurfaceView implements GLSurfaceView.Rende
         }
     }
 
-    private native void nativeStart(String workingDirectory);
-    private native void nativeResize(int width, int height);
-    private native void nativeRender();
-    private native void nativePause();
-    private native void nativeResume();
-    private native void nativeDispose();
-    private native void nativeTouch(int type, int pointer, int x, int y, float pressure);
-    private native void nativeKey(int type, int keycode);
-    private native void nativeControllerConnected(int deviceId);
-    private native void nativeControllerDisconnected(int deviceId);
-    private native void nativeControllerButton(int deviceId, int buttonCode, float value);
-    private native void nativeControllerAxis(int deviceId, int axisCode, float value);
+    // Lifecycle and rendering callbacks share the same TeaVM runtime state.
+    private synchronized native void nativeStart(String workingDirectory);
+    private synchronized native void nativeResize(int width, int height);
+    private synchronized native void nativeRender();
+    private synchronized native void nativePause();
+    private synchronized native void nativeResume();
+    private synchronized native void nativeDispose();
+    private synchronized native void nativeTouch(int type, int pointer, int x, int y, float pressure);
+    private synchronized native void nativeKey(int type, int keycode);
+    private synchronized native void nativeControllerConnected(int deviceId);
+    private synchronized native void nativeControllerDisconnected(int deviceId);
+    private synchronized native void nativeControllerButton(int deviceId, int buttonCode, float value);
+    private synchronized native void nativeControllerAxis(int deviceId, int axisCode, float value);
 }
