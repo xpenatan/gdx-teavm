@@ -74,7 +74,16 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build
-        run: ./gradlew build -x lint -x lintVitalRelease -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+        shell: bash
+        run: |
+          exclusions=(-x lint -x lintVitalRelease)
+          # TeaVM 0.17.0-dev-8 generates invalid C for the Android example APKs.
+          if [[ "${{ inputs.shouldUpload && !inputs.isRelease }}" == "true" ]]; then
+            for example in basic freetype controllers; do
+              exclusions+=(-x ":examples:$example:platforms:android:build")
+            done
+          fi
+          ./gradlew build "${exclusions[@]}" -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
 
       - name: Prepare Release deploy files
         if: ${{ inputs.shouldUpload && inputs.isRelease }}
