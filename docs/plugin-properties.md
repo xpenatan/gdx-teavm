@@ -68,7 +68,7 @@ The `js {}` and `wasm {}` blocks expose these TeaVM Gradle properties directly. 
 | `mainClass` | `Property<String>` | none | Fully qualified launcher class used as TeaVM main class. It must resolve from the target block or the matching defaults block for every target you build. |
 | `relativePathInOutputDir` | `Property<String>` | web `webapp`, native `c/src` | Path inside `outputDir` where TeaVM writes generated files. |
 | `optimization` | `Property<OptimizationLevel>` | `BALANCED` | TeaVM optimization level. |
-| `asyncEnabled` | `Property<Boolean>` | Android `false`, other targets `true` | Enables TeaVM coroutine support. The Android target rejects reachable calls to `Thread.start()`. |
+| `asyncEnabled` | `Property<Boolean>` | `true` | Enables TeaVM coroutine support. The Android target rejects reachable calls to `Thread.start()`. |
 | `debugInformation` | `Property<Boolean>` | `false` | Includes TeaVM debug information when supported by the target. |
 | `fastGlobalAnalysis` | `Property<Boolean>` | `false` | Enables faster TeaVM global analysis, trading precision for speed. |
 | `outOfProcess` | `Property<Boolean>` | Web `true`, native `false` | Runs TeaVM compilation out of the Gradle process when supported by TeaVM. |
