@@ -17,7 +17,8 @@ public class AsyncResult<T> implements TimerHandler {
     public boolean isDone() {
         count++;
         if(count > 2) {
-            tick(); // If executed this block its possible that it was from finishLoading(). Javascript is async only.
+            // finishLoading() can poll without yielding to the browser timer.
+            tick();
         }
         return isDone;
     }
@@ -32,6 +33,7 @@ public class AsyncResult<T> implements TimerHandler {
     }
 
     private void tick() {
+        if(isDone) return;
         isDone = true;
         try {
             loadingTask.call();

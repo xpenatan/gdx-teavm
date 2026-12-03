@@ -28,11 +28,7 @@ public class IndexBufferObject implements IndexData {
     }
 
     public IndexBufferObject(int maxIndices) {
-        this.isDirect = true;
-        buffer = BufferUtils.newShortBuffer(maxIndices);
-        buffer.flip();
-        bufferHandle = Gdx.gl20.glGenBuffer();
-        usage = GL20.GL_STATIC_DRAW;
+        this(true, maxIndices);
     }
 
     public int getNumIndices () {
