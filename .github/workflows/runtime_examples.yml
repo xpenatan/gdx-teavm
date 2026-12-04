@@ -25,17 +25,17 @@ jobs:
       matrix:
         example:
           - id: basic
+            case: basic/gears
             label: Basic
-            executable: app
           - id: freetype
+            case: freetype/demo
             label: FreeType
-            executable: freetype
           - id: controllers
+            case: controllers/demo
             label: Controllers
-            executable: controllers
     env:
-      APP_PATH: examples/${{ matrix.example.id }}/platforms/desktop/teavm-c/builder/build/dist/c/release/${{ matrix.example.executable }}_debug
-      BUILD_TASK: :examples:${{ matrix.example.id }}:platforms:desktop:teavm-c:builder:${{ matrix.example.id }}_desktop_c_debug_build
+      APP_PATH: examples/suite/build/dist/glfw/${{ matrix.example.case }}/c/release/app_debug
+      BUILD_TASK: :examples:suite:platforms:desktop:teavm-c:gdx_teavm_glfw_suite_build
       PROOF_DIR: runtime-proof/linux/${{ matrix.example.id }}
     steps:
       - name: Checkout code
@@ -69,7 +69,7 @@ jobs:
       - name: Build desktop-c debug executable
         run: |
           mkdir -p "$PROOF_DIR"
-          ./gradlew "$BUILD_TASK" --stacktrace 2>&1 | tee "$PROOF_DIR/build.log"
+          ./gradlew "$BUILD_TASK" "-Pexample=${{ matrix.example.case }}" --stacktrace 2>&1 | tee "$PROOF_DIR/build.log"
           exit "${PIPESTATUS[0]}"
 
       - name: Verify GLFW and GLEW are statically linked
@@ -161,17 +161,17 @@ jobs:
       matrix:
         example:
           - id: basic
+            case: basic/gears
             label: Basic
-            executable: app
           - id: freetype
+            case: freetype/demo
             label: FreeType
-            executable: freetype
           - id: controllers
+            case: controllers/demo
             label: Controllers
-            executable: controllers
     env:
-      APP_PATH: examples/${{ matrix.example.id }}/platforms/desktop/teavm-c/builder/build/dist/c/release/${{ matrix.example.executable }}_debug
-      GENERATE_TASK: :examples:${{ matrix.example.id }}:platforms:desktop:teavm-c:builder:${{ matrix.example.id }}_desktop_c_generate
+      APP_PATH: examples/suite/build/dist/glfw/${{ matrix.example.case }}/c/release/app_debug
+      GENERATE_TASK: :examples:suite:platforms:desktop:teavm-c:gdx_teavm_glfw_suite_generate
       PROOF_DIR: runtime-proof/macos/${{ matrix.example.id }}
     steps:
       - name: Checkout code
@@ -215,7 +215,7 @@ jobs:
       - name: Generate desktop-c project
         run: |
           mkdir -p "$PROOF_DIR"
-          ./gradlew "$GENERATE_TASK" --stacktrace 2>&1 | tee "$PROOF_DIR/generate.log"
+          ./gradlew "$GENERATE_TASK" "-Pexample=${{ matrix.example.case }}" --stacktrace 2>&1 | tee "$PROOF_DIR/generate.log"
           exit "${PIPESTATUS[0]}"
 
       - name: Validate pinned macOS static dependencies
@@ -223,7 +223,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          SOURCE_DIR="$GITHUB_WORKSPACE/examples/${{ matrix.example.id }}/platforms/desktop/teavm-c/builder/build/dist"
+          SOURCE_DIR="$GITHUB_WORKSPACE/examples/suite/build/dist/glfw/${{ matrix.example.case }}"
           BUILD_DIR="$SOURCE_DIR/build/cmake-pinned-dependencies"
           cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Debug 2>&1 | tee "$PROOF_DIR/pinned-configure.log"
           cmake --build "$BUILD_DIR" --target glfw gdx_teavm_glew --parallel 3 2>&1 | tee "$PROOF_DIR/pinned-build.log"
@@ -238,7 +238,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          SOURCE_DIR="$GITHUB_WORKSPACE/examples/${{ matrix.example.id }}/platforms/desktop/teavm-c/builder/build/dist"
+          SOURCE_DIR="$GITHUB_WORKSPACE/examples/suite/build/dist/glfw/${{ matrix.example.case }}"
           BUILD_DIR="$SOURCE_DIR/build/cmake-runtime"
           GLFW_SRC="$RUNNER_TEMP/glfw"
 
@@ -343,17 +343,17 @@ jobs:
       matrix:
         example:
           - id: basic
+            case: basic/gears
             label: Basic
-            executable: app
           - id: freetype
+            case: freetype/demo
             label: FreeType
-            executable: freetype
           - id: controllers
+            case: controllers/demo
             label: Controllers
-            executable: controllers
     env:
-      APP_PATH: examples/${{ matrix.example.id }}/platforms/desktop/teavm-c/builder/build/dist/c/release/${{ matrix.example.executable }}_debug.exe
-      BUILD_TASK: :examples:${{ matrix.example.id }}:platforms:desktop:teavm-c:builder:${{ matrix.example.id }}_desktop_c_debug_build
+      APP_PATH: examples/suite/build/dist/glfw/${{ matrix.example.case }}/c/release/app_debug.exe
+      BUILD_TASK: :examples:suite:platforms:desktop:teavm-c:gdx_teavm_glfw_suite_build
       PROOF_DIR: runtime-proof/windows/${{ matrix.example.id }}
     steps:
       - name: Checkout code
@@ -380,7 +380,7 @@ jobs:
       - name: Build desktop-c debug executable
         shell: pwsh
         run: |
-          & .\gradlew.bat $env:BUILD_TASK --stacktrace 2>&1 |
+          & .\gradlew.bat $env:BUILD_TASK "-Pexample=${{ matrix.example.case }}" --stacktrace 2>&1 |
             Tee-Object -FilePath "$env:PROOF_DIR/build.log"
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
@@ -520,22 +520,19 @@ jobs:
       matrix:
         example:
           - id: basic
+            case: basic/gears
             label: Basic
-            application_id: com.github.xpenatan.gdx.teavm.examples.basic.android
-            activity: com.github.xpenatan.gdx.teavm.examples.basic.android.MainActivity
           - id: freetype
+            case: freetype/demo
             label: FreeType
-            application_id: com.github.xpenatan.gdx.teavm.examples.freetype.android
-            activity: com.github.xpenatan.gdx.teavm.examples.freetype.android.MainActivity
           - id: controllers
+            case: controllers/demo
             label: Controllers
-            application_id: com.github.xpenatan.gdx.teavm.examples.controllers.android
-            activity: com.github.xpenatan.gdx.teavm.examples.controllers.android.MainActivity
     env:
-      APK_PATH: examples/${{ matrix.example.id }}/platforms/android/build/outputs/apk/debug/android-x86_64-debug.apk
-      APP_ID: ${{ matrix.example.application_id }}
-      ACTIVITY: ${{ matrix.example.activity }}
-      BUILD_TASK: :examples:${{ matrix.example.id }}:platforms:android:assembleDebug
+      APK_PATH: examples/suite/platforms/android/build/${{ matrix.example.case }}/outputs/apk/debug/android-x86_64-debug.apk
+      APP_ID: com.github.xpenatan.gdx.teavm.examples.suite.android
+      ACTIVITY: com.github.xpenatan.gdx.teavm.examples.suite.android.MainActivity
+      BUILD_TASK: :examples:suite:platforms:android:assembleDebug
       EXAMPLE_LABEL: ${{ matrix.example.label }}
       PROOF_DIR: runtime-proof/android/${{ matrix.example.id }}
     steps:
@@ -569,7 +566,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p "$PROOF_DIR"
-          ./gradlew "$BUILD_TASK" --console=plain --stacktrace 2>&1 | tee "$PROOF_DIR/build.log"
+          ./gradlew "$BUILD_TASK" "-Pexample=${{ matrix.example.case }}" --console=plain --stacktrace 2>&1 | tee "$PROOF_DIR/build.log"
 
           if [ ! -s "$APK_PATH" ]; then
             echo "Expected x86_64 APK was not built at $APK_PATH"
@@ -606,19 +603,19 @@ jobs:
       matrix:
         example:
           - id: basic
+            case: basic/gears
             label: Basic
-            bundle_id: com.github.xpenatan.gdxteavm.basic.ios
           - id: freetype
+            case: freetype/demo
             label: FreeType
-            bundle_id: com.github.xpenatan.gdxteavm.freetype.ios
           - id: controllers
+            case: controllers/demo
             label: Controllers
-            bundle_id: com.github.xpenatan.gdxteavm.controllers.ios
     env:
-      APP_PATH: examples/${{ matrix.example.id }}/platforms/ios/build/xcode-derived/ios/Build/Products/Debug-iphonesimulator/GdxTeaVMIOSSpike.app
-      BUILD_TASK: :examples:${{ matrix.example.id }}:platforms:ios:gdx_teavm_ios_build_simulator
-      BUNDLE_ID: ${{ matrix.example.bundle_id }}
-      EXAMPLE_DIR: examples/${{ matrix.example.id }}/platforms/ios
+      APP_PATH: examples/suite/platforms/ios/build/${{ matrix.example.case }}/xcode-derived/ios/Build/Products/Debug-iphonesimulator/GdxTeaVMIOSSpike.app
+      BUILD_TASK: :examples:suite:platforms:ios:gdx_teavm_ios_build_simulator
+      BUNDLE_ID: com.github.xpenatan.gdxteavm.suite.ios
+      IOS_BUILD_DIR: examples/suite/platforms/ios/build/${{ matrix.example.case }}
       PROOF_DIR: runtime-proof/ios/${{ matrix.example.id }}
     steps:
       - name: Checkout code
@@ -699,23 +696,23 @@ jobs:
           }
 
           set +e
-          ./gradlew "$BUILD_TASK" --console=plain 2>&1 | tee "$PROOF_DIR/build.log"
+          ./gradlew "$BUILD_TASK" "-Pexample=${{ matrix.example.case }}" --console=plain 2>&1 | tee "$PROOF_DIR/build.log"
           status="${PIPESTATUS[0]}"
           set -e
 
           if [ "$status" -ne 0 ]; then
-            XCODE_PROJECT="$GITHUB_WORKSPACE/$EXAMPLE_DIR/build/dist/ios/xcode/GdxTeaVMIOSSpike.xcodeproj"
+            XCODE_PROJECT="$GITHUB_WORKSPACE/$IOS_BUILD_DIR/dist/ios/xcode/GdxTeaVMIOSSpike.xcodeproj"
             if [ -d "$XCODE_PROJECT" ]; then
               xcodebuild \
                 -project "$XCODE_PROJECT" \
                 -scheme GdxTeaVMIOSSpike \
                 -sdk iphonesimulator \
                 -configuration Debug \
-                -derivedDataPath "$GITHUB_WORKSPACE/$EXAMPLE_DIR/build/xcode-derived/ios" \
+                -derivedDataPath "$GITHUB_WORKSPACE/$IOS_BUILD_DIR/xcode-derived/ios" \
                 CODE_SIGNING_ALLOWED=NO \
                 build > "$PROOF_DIR/xcodebuild.log" 2>&1 || true
             fi
-            emit_text_error "backend-ios generated Xcode project" "$(find "$GITHUB_WORKSPACE/$EXAMPLE_DIR/build/dist/ios" -maxdepth 3 -print 2>&1 | tail -n 80)"
+            emit_text_error "backend-ios generated Xcode project" "$(find "$GITHUB_WORKSPACE/$IOS_BUILD_DIR/dist/ios" -maxdepth 3 -print 2>&1 | tail -n 80)"
             emit_file_tail_error "backend-ios direct xcodebuild tail" "$PROOF_DIR/xcodebuild.log"
             emit_file_tail_error "backend-ios Gradle build tail" "$PROOF_DIR/build.log"
             emit_github_error "backend-ios simulator build failed"

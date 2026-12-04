@@ -1,0 +1,17 @@
+{
+  "resources": {
+    "includes": [
+      { "pattern": "com/badlogic/gdx/utils/lsans-15\\.(fnt|png)" },
+      { "pattern": "com/badlogic/gdx/graphics/g3d/.*" },
+      { "pattern": "com/kotcrab/vis/ui/.*" },
+      { "pattern": "net/mgsx/gltf/shaders/.*" },
+      { "pattern": "gamecontrollerdb\\.txt" },
+      {
+        "pattern": ".*\\.(dll|so|dylib)$"
+      },
+      {
+        "pattern": "META-INF/.*\\.(sha1|git)$"
+      }
+    ]
+  }
+}

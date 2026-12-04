@@ -343,11 +343,11 @@ open class GdxTeaVMExtension @Inject constructor(
         val existing: GdxTeaVMTargetRegistration<T>?
     )
 
-    internal fun toGlobalProperties(project: Project): Provider<Map<String, String>> {
-        return project.provider {
+    internal fun toGlobalProperties(): Provider<Map<String, String>> {
+        return assets.elements.zip(classpathAssets) { roots, resources ->
             linkedMapOf<String, String>().also { properties ->
-                putPathList(properties, ASSETS, assets.files.map(File::getAbsolutePath))
-                putTokenList(properties, CLASSPATH_ASSETS, classpathAssets.get())
+                putPathList(properties, ASSETS, roots.map { it.asFile.absolutePath })
+                putTokenList(properties, CLASSPATH_ASSETS, resources)
             }
         }
     }

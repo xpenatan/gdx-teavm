@@ -31,7 +31,7 @@ public class BuildTeaVMBenchmark {
     }
 
     private static void build(File outputDir, BuildOptions buildOptions) {
-        AssetFileHandle assetsPath = new AssetFileHandle("../../examples/basic/assets");
+        AssetFileHandle assetsPath = new AssetFileHandle("../../examples/suite/assets");
         TeaGLFWBackend cBackend = new TeaGLFWBackend()
                 .setBuildType(buildOptions.buildType)
                 .setBuildExecutableAfterBuild(buildOptions.action.buildExecutable)

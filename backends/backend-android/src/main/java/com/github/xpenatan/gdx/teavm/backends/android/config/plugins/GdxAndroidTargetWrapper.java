@@ -45,7 +45,8 @@ public class GdxAndroidTargetWrapper extends DelegatingTeaVMTarget {
         File cOutputPath = new File(buildRoot, "c");
 
         TeaLogHelper.logHeader("COPYING ANDROID NATIVE RESOURCES");
-        GdxTeaVMPluginAssetSupport.copyNativeCppResources(classLoader, classPathURLs, cOutputPath);
+        GdxTeaVMPluginAssetSupport.copyNativeAssets(config, classLoader, classPathURLs,
+                new File(cOutputPath, "release"), cOutputPath);
 
         TeaAndroidNativeProject nativeProject = new TeaAndroidNativeProject(classLoader, buildRoot, generatedSources);
         nativeProject.write(projectName);

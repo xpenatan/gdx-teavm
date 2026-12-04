@@ -5,11 +5,11 @@ plugins {
 }
 
 val mainClassName = "com.github.xpenatan.gdx.teavm.benchmarks.lwjgl3.Lwjgl3BenchmarkLauncher"
-val assetsDir = file("../../examples/basic/assets")
+val assetsDir = file("../../examples/suite/assets")
 
 dependencies {
     implementation(project(":benchmark:core"))
-    implementation(project(":examples:basic:core"))
+    implementation(project(":examples:suite:core"))
     implementation(libs.gdxBackendLwjgl3)
     implementation(variantOf(libs.gdxPlatform) { classifier("natives-desktop") })
 }

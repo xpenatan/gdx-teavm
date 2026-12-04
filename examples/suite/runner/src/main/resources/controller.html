@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>gdx-teavm example checks</title>
+<style>html, body, iframe { width: 100%; height: 100%; border: 0; margin: 0; overflow: hidden; }</style>
+<body>
+<script>
+let current = '';
+async function poll() {
+    try {
+        const next = await (await fetch('/current', {cache: 'no-store'})).text();
+        if (next !== current) {
+            current = next;
+            document.querySelector('iframe')?.remove();
+            if (next) {
+                const frame = document.createElement('iframe');
+                frame.allow = 'autoplay; gamepad';
+                frame.src = next;
+                document.body.appendChild(frame);
+            }
+        }
+    } finally {
+        setTimeout(poll, 100);
+    }
+}
+poll();
+</script>

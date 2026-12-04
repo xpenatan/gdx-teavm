@@ -57,41 +57,15 @@ if(hasAndroidSdk) {
 include(":extensions:web:gdx-controllers-web")
 include(":extensions:web:gdx-freetype-web")
 
-// Examples
-include(":examples:shared")
-include(":examples:basic:core")
-include(":examples:basic:platforms:desktop:lwjgl3")
-include(":examples:basic:platforms:desktop:graalvm")
-include(":examples:basic:platforms:desktop:teavm-c:builder")
-include(":examples:basic:platforms:desktop:teavm-c:plugin")
-include(":examples:basic:platforms:web:builder")
-include(":examples:basic:platforms:web:plugin")
-include(":examples:basic:platforms:ios")
-
+// First-party examples share one catalog, core, and launcher per platform.
+include(":examples:suite:core")
+include(":examples:suite:runner")
+include(":examples:suite:platforms:web")
+include(":examples:suite:platforms:desktop:teavm-c")
+include(":examples:suite:platforms:desktop:lwjgl3")
+include(":examples:suite:platforms:ios")
 if(hasAndroidSdk) {
-    include(":examples:basic:platforms:android")
-}
-
-include(":examples:freetype:core")
-include(":examples:freetype:platforms:desktop:lwjgl3")
-include(":examples:freetype:platforms:desktop:teavm-c:builder")
-include(":examples:freetype:platforms:desktop:teavm-c:plugin")
-include(":examples:freetype:platforms:web:builder")
-include(":examples:freetype:platforms:web:plugin")
-include(":examples:freetype:platforms:ios")
-if(hasAndroidSdk) {
-    include(":examples:freetype:platforms:android")
-}
-
-include(":examples:controllers:core")
-include(":examples:controllers:platforms:desktop:lwjgl3")
-include(":examples:controllers:platforms:desktop:teavm-c:builder")
-include(":examples:controllers:platforms:desktop:teavm-c:plugin")
-include(":examples:controllers:platforms:web:builder")
-include(":examples:controllers:platforms:web:plugin")
-include(":examples:controllers:platforms:ios")
-if(hasAndroidSdk) {
-    include(":examples:controllers:platforms:android")
+    include(":examples:suite:platforms:android")
 }
 
 // Benchmarks

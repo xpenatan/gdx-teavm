@@ -28,10 +28,6 @@ public class GLFWDefaultInput extends AbstractInput implements GLFWInput {
     private final GLFW.GLFWKeyCallback keyCallback = Function.get(GLFW.GLFWKeyCallback.class, GLFWDefaultInput.class, "keyCallback");
 
     GLFW.GLFWCharCallback charCallback = Function.get(GLFW.GLFWCharCallback.class, GLFWDefaultInput.class, "charCallback");
-    int pressedKeyCount;
-    boolean keyJustPressed;
-    final boolean[] pressedKeys = new boolean[512];
-    final boolean[] justPressedKeys = new boolean[512];
 
     static void charCallback(Address window, int codepoint) {
         try {

@@ -33,7 +33,7 @@ public class InstanceBufferObject implements InstanceData {
 
         bufferHandle = Gdx.gl20.glGenBuffer();
 
-        ByteBuffer data = BufferUtils.newByteBuffer(instanceAttributes.vertexSize * numVertices);
+        ByteBuffer data = BufferUtils.newUnsafeByteBuffer(instanceAttributes.vertexSize * numVertices);
         data.limit(0);
         setBuffer(data, true, instanceAttributes);
         setUsage(isStatic ? GL20.GL_STATIC_DRAW : GL20.GL_DYNAMIC_DRAW);
@@ -69,11 +69,10 @@ public class InstanceBufferObject implements InstanceData {
 
     protected void setBuffer(Buffer data, boolean ownsBuffer, VertexAttributes value) {
         if(isBound) throw new GdxRuntimeException("Cannot change attributes while VBO is bound");
+        if(!(data instanceof ByteBuffer)) throw new GdxRuntimeException("Only ByteBuffer is currently supported");
+        if(this.ownsBuffer && byteBuffer != data) BufferUtils.disposeUnsafeByteBuffer(byteBuffer);
         attributes = value;
-        if(data instanceof ByteBuffer)
-            byteBuffer = (ByteBuffer)data;
-        else
-            throw new GdxRuntimeException("Only ByteBuffer is currently supported");
+        byteBuffer = (ByteBuffer)data;
         this.ownsBuffer = ownsBuffer;
 
         final int l = byteBuffer.limit();

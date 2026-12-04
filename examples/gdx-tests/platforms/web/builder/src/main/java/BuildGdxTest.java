@@ -15,7 +15,6 @@ public class BuildGdxTest {
                 .setWebAssembly(true)
                 .setStartJettyAfterBuild(true))
                 .addAssets(new AssetFileHandle(gdxAssetsPath))
-                .addAssets(new AssetFileHandle("../../../../basic/assets"))
                 .setOptimizationLevel(TeaVMOptimizationLevel.SIMPLE)
                 .setMainClass(GdxTestLauncher.class.getName())
                 .setObfuscated(false)

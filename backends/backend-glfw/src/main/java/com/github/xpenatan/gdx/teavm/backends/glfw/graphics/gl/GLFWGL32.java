@@ -1722,8 +1722,20 @@ public class GLFWGL32 implements GL32 {
         OpenGL.glBlendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);
     }
 
+    // TeaVM passes a buffer's base address to a C import. A slice starts at the caller's position.
+    private static Buffer uploadRange(Buffer data) {
+        if(data == null || data.position() == 0) return data;
+        if(data instanceof ByteBuffer) return ((ByteBuffer)data).slice();
+        if(data instanceof FloatBuffer) return ((FloatBuffer)data).slice();
+        if(data instanceof IntBuffer) return ((IntBuffer)data).slice();
+        if(data instanceof ShortBuffer) return ((ShortBuffer)data).slice();
+        if(data instanceof DoubleBuffer) return ((DoubleBuffer)data).slice();
+        return data;
+    }
+
     @Override
     public void glBufferData(int target, int size, Buffer data, int usage) {
+        data = uploadRange(data);
         if (data instanceof ByteBuffer || data == null)
             OpenGL.glBufferData(target, size, (ByteBuffer)data, usage);
         else if (data instanceof IntBuffer)
@@ -1738,6 +1750,7 @@ public class GLFWGL32 implements GL32 {
 
     @Override
     public void glBufferSubData(int target, int offset, int size, Buffer data) {
+        data = uploadRange(data);
         if (data instanceof ByteBuffer || data == null)
             OpenGL.glBufferSubData(target, offset, size, (ByteBuffer)data);
         else if (data instanceof IntBuffer)

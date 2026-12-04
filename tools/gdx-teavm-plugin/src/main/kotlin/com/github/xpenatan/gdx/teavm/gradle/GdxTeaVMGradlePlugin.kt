@@ -343,7 +343,7 @@ class GdxTeaVMGradlePlugin : Plugin<Project> {
 
     private fun configureTeaVM(project: Project, extension: GdxTeaVMExtension) {
         val teavm = project.extensions.getByType<TeaVMExtension>()
-        val globalProperties = extension.toGlobalProperties(project)
+        val globalProperties = extension.toGlobalProperties()
 
         if(extension.isDefaultTargetDeclared(GdxTeaVMTarget.JS)) {
             val js = teavm.getJs()
@@ -375,7 +375,7 @@ class GdxTeaVMGradlePlugin : Plugin<Project> {
         if(!nativeTarget.mainClass.isPresent) {
             c.mainClass.set(VALIDATION_ONLY_MAIN_CLASS)
         }
-        c.properties.putAll(extension.toGlobalProperties(project))
+        c.properties.putAll(extension.toGlobalProperties())
         c.properties.putAll(extension.toNativeProperties(project, nativeTarget))
         project.tasks.named(TeaVMPlugin.C_TASK_NAME, GenerateCTask::class.java).configure {
             getTargetFileName().set(nativeTarget.targetFileName)
@@ -908,7 +908,7 @@ class GdxTeaVMGradlePlugin : Plugin<Project> {
         getProcessMemory().set(target.processMemory)
         getPreservedClasses().addAll(target.preservedClasses)
         getProperties().putAll(target.teavmConfig.properties)
-        getProperties().putAll(extension.toGlobalProperties(project))
+        getProperties().putAll(extension.toGlobalProperties())
         getProperties().putAll(extension.toWebProperties(project, target))
         filterBackendClasspath(WEB_BACKEND)
         outputs.upToDateWhen { false }
@@ -1010,7 +1010,7 @@ class GdxTeaVMGradlePlugin : Plugin<Project> {
             }
         )
         getProperties().putAll(target.teavmConfig.properties)
-        getProperties().putAll(extension.toGlobalProperties(project))
+        getProperties().putAll(extension.toGlobalProperties())
         getProperties().putAll(extension.toWebProperties(project, target))
         getPreservedClasses().addAll(target.preservedClasses)
         getPort().set(target.serverPort)
@@ -1249,7 +1249,7 @@ class GdxTeaVMGradlePlugin : Plugin<Project> {
             getOutOfProcess().set(target.outOfProcess)
             getProcessMemory().set(target.processMemory)
             getPreservedClasses().addAll(target.preservedClasses)
-            getProperties().putAll(extension.toGlobalProperties(project))
+            getProperties().putAll(extension.toGlobalProperties())
             getProperties().putAll(extension.toNativeProperties(project, target))
             getMinHeapSize().set(target.minHeapSizeMb)
             getMaxHeapSize().set(target.maxHeapSizeMb)
@@ -1297,7 +1297,7 @@ class GdxTeaVMGradlePlugin : Plugin<Project> {
             getOutOfProcess().set(extension.android.outOfProcess)
             getProcessMemory().set(extension.android.processMemory)
             getPreservedClasses().addAll(extension.android.preservedClasses)
-            getProperties().putAll(extension.toGlobalProperties(project))
+            getProperties().putAll(extension.toGlobalProperties())
             getProperties().putAll(extension.toNativeProperties(project, extension.android))
             getProperties().put(PLUGIN_CLASSPATH, project.provider {
                 classpath.files.joinToString(File.pathSeparator) { file -> file.absolutePath }

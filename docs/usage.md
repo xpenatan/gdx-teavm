@@ -451,7 +451,7 @@ protected void onDestroy() {
 
 Only one active `TeaAndroidView` is supported per process for now because libGDX globals such as `Gdx.app`, `Gdx.graphics`, and the TeaVM Android application instance are process-global.
 
-### Testing The Basic Android Example
+### Testing the Android example suite
 
 Start a visible emulator from Android Studio Device Manager, or plug in a real Android device. Then verify that ADB sees one device in the `device` state:
 
@@ -462,49 +462,49 @@ adb devices -l
 Build the debug APK:
 
 ```shell
-./gradlew :examples:basic:platforms:android:assembleDebug
+./gradlew :examples:suite:platforms:android:assembleDebug
 ```
 
 Install it on the connected device or running emulator:
 
 ```shell
-./gradlew :examples:basic:platforms:android:installDebug
+./gradlew :examples:suite:platforms:android:installDebug
 ```
 
-Launch it from the Android launcher as `gdx-teavm basic`, or start the Activity directly with ADB:
+Launch it from the Android launcher as `gdx-teavm examples`, or start the Activity directly with ADB:
 
 ```shell
-adb shell am start -n com.github.xpenatan.gdx.teavm.examples.basic.android/com.github.xpenatan.gdx.teavm.examples.basic.android.MainActivity
+adb shell am start -n com.github.xpenatan.gdx.teavm.examples.suite.android/com.github.xpenatan.gdx.teavm.examples.suite.android.MainActivity
 ```
 
 Build the release APKs:
 
 ```shell
-./gradlew :examples:basic:platforms:android:assembleRelease
+./gradlew :examples:suite:platforms:android:assembleRelease
 ```
 
 The basic Android demo enables ABI APK splits and disables the universal APK. Debug and release outputs use one APK per ABI:
 
 | Build type | ABI | APK |
 | --- | --- | --- |
-| Debug | `arm64-v8a` | `examples/basic/platforms/android/build/outputs/apk/debug/android-arm64-v8a-debug.apk` |
-| Debug | `armeabi-v7a` | `examples/basic/platforms/android/build/outputs/apk/debug/android-armeabi-v7a-debug.apk` |
-| Debug | `x86` | `examples/basic/platforms/android/build/outputs/apk/debug/android-x86-debug.apk` |
-| Debug | `x86_64` | `examples/basic/platforms/android/build/outputs/apk/debug/android-x86_64-debug.apk` |
-| Release | `arm64-v8a` | `examples/basic/platforms/android/build/outputs/apk/release/android-arm64-v8a-release.apk` |
-| Release | `armeabi-v7a` | `examples/basic/platforms/android/build/outputs/apk/release/android-armeabi-v7a-release.apk` |
-| Release | `x86` | `examples/basic/platforms/android/build/outputs/apk/release/android-x86-release.apk` |
-| Release | `x86_64` | `examples/basic/platforms/android/build/outputs/apk/release/android-x86_64-release.apk` |
+| Debug | `arm64-v8a` | `examples/suite/platforms/android/build/local/outputs/apk/debug/android-arm64-v8a-debug.apk` |
+| Debug | `armeabi-v7a` | `examples/suite/platforms/android/build/local/outputs/apk/debug/android-armeabi-v7a-debug.apk` |
+| Debug | `x86` | `examples/suite/platforms/android/build/local/outputs/apk/debug/android-x86-debug.apk` |
+| Debug | `x86_64` | `examples/suite/platforms/android/build/local/outputs/apk/debug/android-x86_64-debug.apk` |
+| Release | `arm64-v8a` | `examples/suite/platforms/android/build/local/outputs/apk/release/android-arm64-v8a-release.apk` |
+| Release | `armeabi-v7a` | `examples/suite/platforms/android/build/local/outputs/apk/release/android-armeabi-v7a-release.apk` |
+| Release | `x86` | `examples/suite/platforms/android/build/local/outputs/apk/release/android-x86-release.apk` |
+| Release | `x86_64` | `examples/suite/platforms/android/build/local/outputs/apk/release/android-x86_64-release.apk` |
 
 For Play Store distribution, prefer `bundleRelease` and upload the generated Android App Bundle so Play can serve the right ABI split to each device:
 
 ```shell
-./gradlew :examples:basic:platforms:android:bundleRelease
+./gradlew :examples:suite:platforms:android:bundleRelease
 ```
 
-Generated TeaVM C output is written under `examples/basic/platforms/android/build/generated/gdx-teavm/android`. Android CMake/Ninja staging is configured under the root build folder at `build/android-cxx/examples-basic-platforms-android` so AGP's native intermediates do not create an untracked `.cxx` folder in the Android module root.
+Generated TeaVM C output is written under `examples/suite/platforms/android/build/local/generated/gdx-teavm/android`. Android CMake/Ninja staging is configured under the root build folder at `build/android-cxx/suite/local` so AGP's native intermediates do not create an untracked `.cxx` folder in the Android module root.
 
-The Android app module uses Java 8 source and target compatibility for APK-side Java code. This avoids Android Gradle Plugin's Java 9+ `androidJdkImage` transform, which can fail when Gradle is running on newer JDKs. The TeaVM launcher source in `src/native/java` is compiled separately for TeaVM generation.
+The example packages the shared native asset planner’s `c/release/assets` directory into the APK, including classpath resources such as libGDX’s default font. The Android app module uses Java 8 source and target compatibility for APK-side Java code. This avoids Android Gradle Plugin's Java 9+ `androidJdkImage` transform, which can fail when Gradle is running on newer JDKs. The TeaVM launcher source in `src/native/java` is compiled separately for TeaVM generation.
 
 ## Plugin Properties
 
@@ -739,7 +739,7 @@ Its contents are the policy's fully qualified class name, one provider per line:
 com.example.compiler.GameReflectionPolicy
 ```
 
-The builder's existing backend dependency supplies the policy API. Its `JavaExec` runtime classpath includes the compiled policy and service file. No additional dependency is needed. The builder runs after Java compilation, so it cannot enable annotation processing for that compilation; the service file registers the policy directly. See the [web builder policy](../examples/basic/platforms/web/builder/src/main/java/example/policy/BasicReflectionPolicy.java), its [service file](../examples/basic/platforms/web/builder/src/main/resources/META-INF/services/org.teavm.extension.spi.reflection.ReflectionPolicy), and the [web plugin policy](../examples/basic/platforms/web/plugin/src/main/java/example/policy/BasicReflectionPolicy.java).
+The builder's existing backend dependency supplies the policy API. Its `JavaExec` runtime classpath includes the compiled policy and service file. No additional dependency is needed. The builder runs after Java compilation, so it cannot enable annotation processing for that compilation; the service file registers the policy directly. The [example suite](../examples/README.md) compiles its manual and plugin entry points together, so both can use the [same annotated policy](../examples/suite/platforms/teavm/java/example/policy/SuiteReflectionPolicy.java).
 
 Use a public policy class with a public no-argument constructor. Java annotation processing does not process Kotlin policies; use a service file, or configure Kotlin `kapt` if automatic registration is preferred. Register each policy once; do not also add a manual service descriptor for an annotation-registered policy in the same source set.
 
@@ -751,7 +751,7 @@ These are independent settings:
 - `foundByName()` grants discovery through `Class.forName` / `ClassReflection.forName`.
 - Member predicates grant access to the selected fields, constructors, and methods.
 
-Configure preservation alongside the reflection policy. Classes already reachable through ordinary code may be retained without an explicit entry, but do not rely on a policy rule alone to keep a class. Include types instantiated through JSON deserialization, generic collection element types, and classes looked up by name. Preserving only the root model may be insufficient: for glTF loading, preserve the data model classes used by the asset as well. The [basic web plugin example](../examples/basic/platforms/web/plugin/build.gradle.kts) lists the glTF data classes in `webDefaults.preservedClasses`.
+Configure preservation alongside the reflection policy. Classes already reachable through ordinary code may be retained without an explicit entry, but do not rely on a policy rule alone to keep a class. Include types instantiated through JSON deserialization, generic collection element types, and classes looked up by name. Preserving only the root model may be insufficient: for glTF loading, preserve the data model classes used by the asset as well. The example suite adds the [glTF data classes](../examples/suite/gltf-preserved-classes.txt) to each target’s preserved classes when a selected case uses glTF.
 
 Manual builder:
 
@@ -786,4 +786,4 @@ Replace class/package registrations with an explicitly registered TeaVM policy. 
 
 There are no automatic scene2d, collection, or glTF grants. For `Json`, expose the model fields and constructors it needs. For `Skin`, expose fields and no-argument constructors of the style types in the skin, including relevant inherited fields; applications using skin methods such as style copying may also need the corresponding methods/constructors. For reflection-backed pools, expose the pooled type's no-argument constructor. Grant access to collection subclasses or dynamically named library types when your application's serialization requires it.
 
-The application-owned [basic example policy](../examples/basic/platforms/web/plugin/src/main/java/example/policy/BasicReflectionPolicy.java) demonstrates these choices. Each TeaVM platform keeps its own policy beside its launcher. These rules are never installed by a backend dependency alone.
+The application-owned [example suite policy](../examples/suite/platforms/teavm/java/example/policy/SuiteReflectionPolicy.java) demonstrates these choices. All TeaVM launchers in the suite compile that policy. These rules are never installed by a backend dependency alone.

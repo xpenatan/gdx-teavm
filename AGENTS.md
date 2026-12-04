@@ -21,30 +21,10 @@
   - `./gradlew :backends:backend-glfw:compileJava :backends:backend-ios:compileJava`
 
 ## Example Tasks
-- Manual builder web example:
-  - `./gradlew :examples:basic:platforms:web:builder:basic_web_run`
-- Manual builder desktop C example:
-  - `./gradlew :examples:basic:platforms:desktop:teavm-c:builder:basic_desktop_c_generate`
-  - `./gradlew :examples:basic:platforms:desktop:teavm-c:builder:basic_desktop_c_debug_build`
-  - `./gradlew :examples:basic:platforms:desktop:teavm-c:builder:basic_desktop_c_debug_run`
-- GraalVM Native Image basic example:
-  - `./gradlew :examples:basic:platforms:desktop:graalvm:basic_desktop_graalvm_build`
-  - `./gradlew :examples:basic:platforms:desktop:graalvm:basic_desktop_graalvm_run`
-- Gradle plugin basic example:
-  - `./gradlew :examples:basic:platforms:web:plugin:gdx_teavm_web_js_run`
-  - `./gradlew :examples:basic:platforms:web:plugin:gdx_teavm_web_wasm_run`
-  - `./gradlew :examples:basic:platforms:web:plugin:gdx_teavm_web_js_release_build`
-  - `./gradlew :examples:basic:platforms:web:plugin:gdx_teavm_web_wasm_release_build`
-  - `./gradlew :examples:basic:platforms:desktop:teavm-c:plugin:gdx_teavm_glfw_generate`
-  - `./gradlew :examples:basic:platforms:desktop:teavm-c:plugin:gdx_teavm_glfw_build`
-  - `./gradlew :examples:basic:platforms:desktop:teavm-c:plugin:gdx_teavm_glfw_run`
-  - `./gradlew :examples:basic:platforms:desktop:teavm-c:plugin:gdx_teavm_glfw_release_generate`
-- Gradle plugin FreeType web example:
-  - `./gradlew :examples:freetype:platforms:web:plugin:gdx_teavm_web_js_run`
-  - `./gradlew :examples:freetype:platforms:web:plugin:gdx_teavm_web_wasm_run`
-- Gradle plugin gdx-controllers web example:
-  - `./gradlew :examples:controllers:platforms:web:plugin:gdx_teavm_web_js_run`
-  - `./gradlew :examples:controllers:platforms:web:plugin:gdx_teavm_web_wasm_run`
+- Open the picker with `./gradlew examples_run_js`, `examples_run_wasm`, `examples_run_teavm_c`, or `examples_run_graalvm`.
+- Build one case with `./gradlew examples_build_wasm -Pexample=basic/reflection`. Run all JavaScript, WebAssembly and desktop TeaVM C checks with `./gradlew examples_check_all`.
+- The suite's web project exposes `suite_web_builder_run` and the desktop TeaVM C project exposes `suite_glfw_builder_generate`, `suite_glfw_builder_debug_build` and `suite_glfw_builder_debug_run`.
+- The desktop LWJGL3 project supports `suite_desktop_run`, `suite_desktop_graalvm_build` and `suite_desktop_graalvm_run`.
 - Publishing entry points are root tasks provided by `com.github.xpenatan.easy-publishing` and shown under the `easy-publishing` task group:
   - `prepareSnapshot`
   - `prepareRelease`
@@ -53,8 +33,8 @@
 
 ## Project Shape
 - This is a multi-module Gradle build. Active modules live under `backends/`, `extensions/`, `tools/gdx-teavm-plugin`, and `examples/`.
-- Each example keeps portable code in `examples/<name>/core`, optional shared runtime assets in `examples/<name>/assets`, and runnable launchers under `examples/<name>/platforms`.
-- Desktop implementations are grouped under `platforms/desktop`; TeaVM C and web use `builder` and `plugin` leaves only when both build styles exist.
+- Local examples share `examples/suite/core`, `examples/suite/assets`, and one catalog at `examples/suite/catalog.json`. The separate `examples/gdx-tests` project is enabled with a local libGDX checkout.
+- Desktop launchers are under `platforms/desktop`. Web and desktop TeaVM C expose both the plugin and manual builder tasks from the same launcher project.
 - Intermediate example directories are organizational parents. Runnable platform leaves depend directly on their example's `core`, not on sibling platform projects.
 - `settings.gradle.kts` includes the local Gradle plugin build with `includeBuild("tools/gdx-teavm-plugin")`; the included build appears as project path `:gdx-teavm-plugin` in Gradle output.
 - Dependency aliases and dependency, plugin, release, and snapshot versions are centralized in
@@ -201,7 +181,7 @@
 - Register via TeaVM `@Autoregistered` and its annotation processor or the standard policy service file.
 - Builder `addPreservedClass(String)` / `addPreservedClass(Class<?>)` and Gradle target `preservedClasses` retain concrete classes independently of reflective access.
 - Runtime adapters consume TeaVM's standard Java reflection metadata, including exact constructor signatures and generic field types.
-- Example policies live beside their TeaVM platform launchers (`src/main/java`, or Android `src/native/java`). Plugin Java compilation supplies the annotation processor automatically; manual builders use service files. Do not create separate example policy modules or require explicit processor dependencies.
+- The suite owns one policy under `examples/suite/platforms/teavm/java` compiled with its TeaVM launchers. Plugin Java compilation supplies the annotation processor automatically. Standalone manual builders can use service files. Do not create separate example policy modules or require explicit processor dependencies.
 
 ## JSO And Wasm Strict Mode
 - TeaVM Wasm strict mode emits runtime checks for non-transparent `@JSClass` overlays.
@@ -240,4 +220,4 @@
 - Plugin property reference: `docs/plugin-properties.md`
 - Backend architecture guide: `docs/backend-architecture.md`
 - Examples overview: `examples/README.md`
-- Desktop C native build notes: `examples/basic/platforms/desktop/teavm-c/builder/README.md`
+- Desktop C native build notes: `examples/suite/platforms/desktop/teavm-c/README.md`

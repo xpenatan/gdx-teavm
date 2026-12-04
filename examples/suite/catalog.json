@@ -1,0 +1,121 @@
+{
+  "defaults": {
+    "platforms": ["web", "glfw", "desktop", "android", "ios"],
+    "coverage": "smoke",
+    "assets": []
+  },
+  "groups": [
+    {
+      "id": "basic",
+      "package": "com.github.xpenatan.gdx.teavm.examples.basic.tests.webgl",
+      "examples": [
+        {
+          "id": "audio",
+          "class": "AudioTest",
+          "assets": ["data/audio/**", "data/uiskin.*", "data/default.*"],
+          "note": "Listening and playback controls require interaction."
+        },
+        { "id": "basic-3d", "class": "Basic3DTest" },
+        {
+          "id": "crash",
+          "class": "CrashTest",
+          "runtimeFeatures": ["freetype"]
+        },
+        { "id": "empty", "class": "EmptyApplicationTest" },
+        {
+          "id": "files",
+          "class": "FilesTest",
+          "coverage": "check",
+          "assets": ["custom/cube.obj", "custom/badlogic.jpg", "custom/lsans-15*"]
+        },
+        { "id": "gears", "class": "GearsDemo" },
+        {
+          "id": "gltf",
+          "class": "GLTFQuickStartExample",
+          "coverage": "check",
+          "assets": ["custom/models/DamagedHelmet.glb"],
+          "runtimeFeatures": ["gltf"]
+        },
+        { "id": "hello-triangle", "class": "HelloTriangle" },
+        {
+          "id": "json",
+          "class": "JsonTest",
+          "coverage": "check"
+        },
+        {
+          "id": "loading",
+          "class": "LoadingTest",
+          "coverage": "check",
+          "assets": ["custom/g3d/ship/**"]
+        },
+        {
+          "id": "model-instanced",
+          "class": "ModelInstancedRenderingTest",
+          "assets": ["custom/modelinstance/**", "custom/lsans-15*"]
+        },
+        { "id": "pixel", "class": "PixelTest" },
+        {
+          "id": "read-pixels",
+          "class": "ReadPixelsTest",
+          "assets": ["custom/badlogic.jpg"]
+        },
+        {
+          "id": "reflection",
+          "class": "ReflectionTest",
+          "coverage": "check"
+        },
+        {
+          "id": "sprite-batch",
+          "class": "SpriteBatchTest",
+          "assets": ["data/badlogicsmall.jpg"]
+        },
+        {
+          "id": "input",
+          "class": "TeaVMInputTest",
+          "note": "Physical input requires interaction."
+        },
+        {
+          "id": "ui",
+          "class": "UITest",
+          "assets": ["data/uiskin.*", "data/default.*", "data/bad*.jpg"]
+        },
+        {
+          "id": "vis-ui",
+          "class": "VisUITest",
+          "runtimeFeatures": ["vis-ui"]
+        },
+        {
+          "id": "webgl-buffer-range",
+          "class": "WebGLBufferRangeTest",
+          "coverage": "check"
+        }
+      ]
+    },
+    {
+      "id": "controllers",
+      "package": "com.github.xpenatan.gdx.teavm.examples.controllers",
+      "examples": [
+        {
+          "id": "demo",
+          "class": "ControllerDemo",
+          "assets": ["controllers/**"],
+          "runtimeFeatures": ["controllers"],
+          "note": "Physical gamepad buttons and axes require a controller."
+        }
+      ]
+    },
+    {
+      "id": "freetype",
+      "package": "com.github.xpenatan.gdx.teavm.examples.freetype",
+      "examples": [
+        {
+          "id": "demo",
+          "class": "FreetypeDemo",
+          "coverage": "check",
+          "assets": ["data/lsans*"],
+          "runtimeFeatures": ["freetype"]
+        }
+      ]
+    }
+  ]
+}

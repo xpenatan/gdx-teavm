@@ -11,6 +11,8 @@ The standalone build compiles the suite against published libGDX libraries. Enab
 
 The desktop launcher intentionally uses LWJGL2 because the test wrapper depends on its input/current-context behavior.
 
+To run these cases alongside Basic, Controllers and FreeType, open a picker such as `examples_run_js` or run `examples_check_all` to check JavaScript, WebAssembly and desktop TeaVM C. [Shared picker and checker](../README.md#run-and-check-examples-together)
+
 ## Running the Wasm picker
 
 ```sh

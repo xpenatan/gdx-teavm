@@ -1,0 +1,505 @@
+{
+  "defaults": {
+    "platforms": ["web", "glfw"],
+    "coverage": "smoke",
+    "assets": ["**"]
+  },
+  "groups": [
+    {
+      "id": "gdx-tests",
+      "package": "com.badlogic.gdx.tests",
+      "examples": [
+        { "id": "reflection-test", "class": "ReflectionTest" },
+        {
+          "id": "files-test",
+          "class": "FilesTest",
+          "platforms": ["web"]
+        },
+        {
+          "id": "pixmap-blending-test",
+          "class": "PixmapBlendingTest",
+          "assets": ["data/test4.png", "data/test3.png"]
+        },
+        { "id": "pixmap-packer-test", "class": "PixmapPackerTest" },
+        {
+          "id": "pixmap-packer-io-test",
+          "class": "PixmapPackerIOTest",
+          "platforms": ["web"]
+        },
+        { "id": "pixmap-test", "class": "PixmapTest" },
+        { "id": "sound-test", "class": "SoundTest" },
+        { "id": "texture-data-test", "class": "TextureDataTest" },
+        { "id": "float-texture-test", "class": "FloatTextureTest" },
+        { "id": "texture-region3-d-test", "class": "g3d.TextureRegion3DTest" },
+        { "id": "gl30-texture3-d-test", "class": "gles3.GL30Texture3DTest" },
+        { "id": "instanced-rendering-test", "class": "gles3.InstancedRenderingTest" },
+        { "id": "texture-array-test", "class": "g3d.TextureArrayTest" },
+        { "id": "multiple-render-target-test", "class": "g3d.MultipleRenderTargetTest" },
+        {
+          "id": "gwt-input-test",
+          "class": "gwt.GwtInputTest",
+          "platforms": ["web"],
+          "coverage": "manual",
+          "note": "Pointer lock requires a user gesture."
+        },
+        {
+          "id": "gwt-window-mode-test",
+          "class": "gwt.GwtWindowModeTest",
+          "platforms": ["web"]
+        },
+        {
+          "id": "open-browser-example",
+          "class": "net.OpenBrowserExample",
+          "platforms": ["web"],
+          "coverage": "manual",
+          "note": "Opens an external browser window."
+        },
+        {
+          "id": "box2-d-test",
+          "class": "Box2DTest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        {
+          "id": "box2-d-test-collection",
+          "class": "Box2DTestCollection",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        {
+          "id": "kinematic-body-test",
+          "class": "KinematicBodyTest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        {
+          "id": "bullet-test-collection",
+          "class": "BulletTestCollection",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        {
+          "id": "pixel-buffer-object-test",
+          "class": "gles3.PixelBufferObjectTest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        {
+          "id": "etc1-test",
+          "class": "ETC1Test",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        {
+          "id": "gdx2-d-test",
+          "class": "Gdx2DTest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        {
+          "id": "matrix-jni-test",
+          "class": "MatrixJNITest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        {
+          "id": "ktx-test",
+          "class": "KTXTest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        {
+          "id": "vbo-with-vao-performance-test",
+          "class": "VBOWithVAOPerformanceTest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        {
+          "id": "free-type-incremental-test",
+          "class": "extensions.FreeTypeIncrementalTest",
+          "platforms": [],
+          "runtimeFeatures": ["freetype"],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        { "id": "issue-test", "class": "utils.IssueTest" },
+        {
+          "id": "accelerometer-test",
+          "class": "AccelerometerTest",
+          "coverage": "manual",
+          "note": "Requires an accelerometer."
+        },
+        { "id": "action-sequence-test", "class": "ActionSequenceTest" },
+        { "id": "action-test", "class": "ActionTest" },
+        { "id": "affine2-test", "class": "Affine2Test" },
+        { "id": "alpha-test", "class": "AlphaTest" },
+        { "id": "animation3-d-test", "class": "g3d.Animation3DTest" },
+        { "id": "animation-test", "class": "AnimationTest" },
+        { "id": "anisotropy-test", "class": "g3d.AnisotropyTest" },
+        { "id": "annotation-test", "class": "AnnotationTest" },
+        { "id": "asset-manager-test", "class": "AssetManagerTest" },
+        { "id": "atlas-issue-test", "class": "AtlasIssueTest" },
+        {
+          "id": "audio-change-device-test",
+          "class": "AudioChangeDeviceTest",
+          "coverage": "manual",
+          "note": "Requires selectable audio hardware."
+        },
+        {
+          "id": "audio-device-test",
+          "class": "AudioDeviceTest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        {
+          "id": "audio-recorder-test",
+          "class": "AudioRecorderTest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        { "id": "audio-sound-and-music-isolation-test", "class": "conformance.AudioSoundAndMusicIsolationTest" },
+        { "id": "basic3-d-scene-test", "class": "g3d.Basic3DSceneTest" },
+        { "id": "basic3-d-test", "class": "g3d.Basic3DTest" },
+        { "id": "benchmark3-d-test", "class": "g3d.Benchmark3DTest" },
+        { "id": "big-mesh-test", "class": "BigMeshTest" },
+        { "id": "bitmap-font-alignment-test", "class": "BitmapFontAlignmentTest" },
+        { "id": "bitmap-font-distance-field-test", "class": "BitmapFontDistanceFieldTest" },
+        { "id": "bitmap-font-flip-test", "class": "BitmapFontFlipTest" },
+        { "id": "bitmap-font-metrics-test", "class": "BitmapFontMetricsTest" },
+        { "id": "bitmap-font-test", "class": "BitmapFontTest" },
+        { "id": "bitmap-font-atlas-region-test", "class": "BitmapFontAtlasRegionTest" },
+        { "id": "blit-test", "class": "BlitTest" },
+        { "id": "bresenham2-test", "class": "Bresenham2Test" },
+        { "id": "buffer-utils-test", "class": "BufferUtilsTest" },
+        {
+          "id": "clipboard-test",
+          "class": "ClipboardTest",
+          "coverage": "manual",
+          "note": "Requires clipboard interaction."
+        },
+        { "id": "collections-test", "class": "CollectionsTest" },
+        { "id": "collision-playground-test", "class": "math.CollisionPlaygroundTest" },
+        { "id": "color-test", "class": "ColorTest" },
+        { "id": "container-test", "class": "ContainerTest" },
+        { "id": "coordinates-test", "class": "CoordinatesTest" },
+        { "id": "cpu-sprite-batch-test", "class": "CpuSpriteBatchTest" },
+        { "id": "cull-test", "class": "CullTest" },
+        {
+          "id": "cursor-test",
+          "class": "CursorTest",
+          "platforms": ["web"],
+          "note": "GLFW custom cursor image code does not compile on TeaVM C."
+        },
+        { "id": "decal-test", "class": "DecalTest" },
+        { "id": "default-texture-binder-test", "class": "g3d.utils.DefaultTextureBinderTest" },
+        { "id": "delaunay-triangulator-test", "class": "DelaunayTriangulatorTest" },
+        { "id": "delta-time-test", "class": "DeltaTimeTest" },
+        { "id": "dirty-rendering-test", "class": "DirtyRenderingTest" },
+        {
+          "id": "display-mode-test",
+          "class": "conformance.DisplayModeTest",
+          "platforms": ["web"],
+          "note": "GLFW display mode enumeration does not compile on TeaVM C."
+        },
+        {
+          "id": "download-test",
+          "class": "DownloadTest",
+          "platforms": ["web"],
+          "coverage": "manual",
+          "note": "Downloads data from an external service."
+        },
+        { "id": "drag-and-drop-test", "class": "DragAndDropTest" },
+        { "id": "edge-detection-test", "class": "EdgeDetectionTest" },
+        {
+          "id": "exit-test",
+          "class": "ExitTest",
+          "coverage": "manual",
+          "note": "Closes the application intentionally."
+        },
+        {
+          "id": "external-music-test",
+          "class": "ExternalMusicTest",
+          "platforms": ["web"],
+          "coverage": "manual",
+          "note": "Requires external music."
+        },
+        { "id": "filter-performance-test", "class": "FilterPerformanceTest" },
+        { "id": "fog-test", "class": "g3d.FogTest" },
+        { "id": "frame-buffer-cubemap-test", "class": "g3d.FrameBufferCubemapTest" },
+        { "id": "frame-buffer-test", "class": "FrameBufferTest" },
+        { "id": "framebuffer-to-texture-test", "class": "FramebufferToTextureTest" },
+        {
+          "id": "fullscreen-test",
+          "class": "FullscreenTest",
+          "platforms": ["web"],
+          "note": "GLFW display mode enumeration does not compile on TeaVM C."
+        },
+        { "id": "gesture-detector-test", "class": "GestureDetectorTest" },
+        { "id": "gles30-test", "class": "GLES30Test" },
+        {
+          "id": "gl31-indirect-drawing-indexed-test",
+          "class": "gles31.GL31IndirectDrawingIndexedTest",
+          "platforms": ["lwjgl2"],
+          "note": "Requires OpenGL ES 3.1 or 3.2."
+        },
+        {
+          "id": "gl31-indirect-drawing-non-indexed-test",
+          "class": "gles31.GL31IndirectDrawingNonIndexedTest",
+          "platforms": ["lwjgl2"],
+          "note": "Requires OpenGL ES 3.1 or 3.2."
+        },
+        {
+          "id": "gl31-program-introspection-test",
+          "class": "gles31.GL31ProgramIntrospectionTest",
+          "platforms": ["lwjgl2"],
+          "note": "Requires OpenGL ES 3.1 or 3.2."
+        },
+        {
+          "id": "gl32-advanced-blending-test",
+          "class": "gles32.GL32AdvancedBlendingTest",
+          "platforms": ["lwjgl2"],
+          "note": "Requires OpenGL ES 3.1 or 3.2."
+        },
+        {
+          "id": "gl32-debug-control-test",
+          "class": "gles32.GL32DebugControlTest",
+          "platforms": ["lwjgl2"],
+          "note": "Requires OpenGL ES 3.1 or 3.2."
+        },
+        {
+          "id": "gl32-multiple-render-targets-blending-test",
+          "class": "gles32.GL32MultipleRenderTargetsBlendingTest",
+          "platforms": ["lwjgl2"],
+          "note": "Requires OpenGL ES 3.1 or 3.2."
+        },
+        {
+          "id": "gl32-offset-elements-test",
+          "class": "gles32.GL32OffsetElementsTest",
+          "platforms": ["lwjgl2"],
+          "note": "Requires OpenGL ES 3.1 or 3.2."
+        },
+        { "id": "gl-profiler-error-test", "class": "GLProfilerErrorTest" },
+        { "id": "group-culling-test", "class": "GroupCullingTest" },
+        { "id": "group-fade-test", "class": "GroupFadeTest" },
+        { "id": "group-test", "class": "GroupTest" },
+        { "id": "height-map-test", "class": "g3d.HeightMapTest" },
+        { "id": "hello-triangle", "class": "gles2.HelloTriangle" },
+        { "id": "hexagonal-tiled-map-test", "class": "HexagonalTiledMapTest" },
+        { "id": "i18-n-message-test", "class": "I18NMessageTest" },
+        { "id": "i18-n-simple-message-test", "class": "I18NSimpleMessageTest" },
+        { "id": "image-scale-test", "class": "ImageScaleTest" },
+        { "id": "image-test", "class": "ImageTest" },
+        { "id": "immediate-mode-renderer-test", "class": "ImmediateModeRendererTest" },
+        { "id": "index-buffer-object-shader-test", "class": "IndexBufferObjectShaderTest" },
+        { "id": "input-test", "class": "InputTest" },
+        { "id": "integer-bitmap-font-test", "class": "IntegerBitmapFontTest" },
+        { "id": "interpolation-test", "class": "InterpolationTest" },
+        { "id": "intersector-overlap-convex-polygons-test", "class": "IntersectorOverlapConvexPolygonsTest" },
+        { "id": "inverse-kinematics-test", "class": "InverseKinematicsTest" },
+        { "id": "isometric-tile-test", "class": "IsometricTileTest" },
+        { "id": "label-scale-test", "class": "LabelScaleTest" },
+        { "id": "label-test", "class": "LabelTest" },
+        { "id": "life-cycle-test", "class": "LifeCycleTest" },
+        { "id": "lights-test", "class": "g3d.LightsTest" },
+        { "id": "material-test", "class": "g3d.MaterialTest" },
+        { "id": "material-emissive-test", "class": "g3d.MaterialEmissiveTest" },
+        { "id": "mesh-builder-test", "class": "g3d.MeshBuilderTest" },
+        { "id": "mesh-shader-test", "class": "MeshShaderTest" },
+        { "id": "mesh-with-custom-attributes-test", "class": "MeshWithCustomAttributesTest" },
+        { "id": "mip-map-test", "class": "MipMapTest" },
+        { "id": "model-test", "class": "g3d.ModelTest" },
+        { "id": "model-cache-test", "class": "g3d.ModelCacheTest" },
+        { "id": "model-instanced-rendering-test", "class": "gles3.ModelInstancedRenderingTest" },
+        {
+          "id": "move-sprite-example",
+          "class": "examples.MoveSpriteExample",
+          "assets": ["data/bobargb8888-32x32.png"]
+        },
+        { "id": "multitouch-test", "class": "MultitouchTest" },
+        {
+          "id": "net-api-test",
+          "class": "net.NetAPITest",
+          "platforms": ["web"],
+          "coverage": "manual",
+          "note": "Requires a network service."
+        },
+        { "id": "nine-patch-test", "class": "NinePatchTest" },
+        {
+          "id": "noncontinuous-rendering-test",
+          "class": "NoncontinuousRenderingTest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        { "id": "non-power-of-two-test", "class": "gles3.NonPowerOfTwoTest" },
+        { "id": "octree-test", "class": "math.OctreeTest" },
+        { "id": "onscreen-keyboard-test", "class": "OnscreenKeyboardTest" },
+        { "id": "oriented-bounding-box-test", "class": "math.collision.OrientedBoundingBoxTest" },
+        { "id": "path-test", "class": "PathTest" },
+        { "id": "parallax-test", "class": "ParallaxTest" },
+        { "id": "particle-controller-influencer-single-test", "class": "g3d.ParticleControllerInfluencerSingleTest" },
+        { "id": "particle-controller-test", "class": "g3d.ParticleControllerTest" },
+        { "id": "particle-emitter-test", "class": "ParticleEmitterTest" },
+        { "id": "particle-emitters-test", "class": "ParticleEmittersTest" },
+        { "id": "particle-emitter-change-sprite-test", "class": "ParticleEmitterChangeSpriteTest" },
+        { "id": "pixels-per-inch-test", "class": "PixelsPerInchTest" },
+        { "id": "polar-acceleration-test", "class": "g3d.PolarAccelerationTest" },
+        { "id": "polygon-region-test", "class": "PolygonRegionTest" },
+        { "id": "polygon-sprite-test", "class": "PolygonSpriteTest" },
+        {
+          "id": "preferences-test",
+          "class": "PreferencesTest",
+          "platforms": ["web"]
+        },
+        { "id": "project-test", "class": "ProjectTest" },
+        { "id": "projective-texture-test", "class": "ProjectiveTextureTest" },
+        { "id": "reflection-correctness-test", "class": "ReflectionCorrectnessTest" },
+        { "id": "rotation-test", "class": "RotationTest" },
+        { "id": "runnable-post-test", "class": "RunnablePostTest" },
+        { "id": "scene2d-test", "class": "Scene2dTest" },
+        { "id": "scroll-pane2-test", "class": "ScrollPane2Test" },
+        { "id": "scroll-pane-scroll-bars-test", "class": "ScrollPaneScrollBarsTest" },
+        { "id": "scroll-pane-test", "class": "ScrollPaneTest" },
+        { "id": "scroll-pane-text-area-test", "class": "ScrollPaneTextAreaTest" },
+        { "id": "scroll-pane-with-dynamic-scrolling", "class": "ScrollPaneWithDynamicScrolling" },
+        { "id": "select-test", "class": "SelectTest" },
+        {
+          "id": "sensor-test",
+          "class": "SensorTest",
+          "coverage": "manual",
+          "note": "Requires motion sensors."
+        },
+        {
+          "id": "shader-collection-test",
+          "class": "g3d.ShaderCollectionTest",
+          "platforms": ["web"]
+        },
+        { "id": "shader-multitexture-test", "class": "ShaderMultitextureTest" },
+        { "id": "shader-test", "class": "g3d.ShaderTest" },
+        { "id": "shadow-mapping-test", "class": "g3d.ShadowMappingTest" },
+        { "id": "shape-renderer-test", "class": "ShapeRendererTest" },
+        { "id": "shape-renderer-alpha-test", "class": "ShapeRendererAlphaTest" },
+        { "id": "simple-animation-test", "class": "SimpleAnimationTest" },
+        { "id": "simple-decal-test", "class": "SimpleDecalTest" },
+        { "id": "simple-stage-culling-test", "class": "SimpleStageCullingTest" },
+        { "id": "simple-vertex-shader", "class": "gles2.SimpleVertexShader" },
+        { "id": "skeleton-test", "class": "g3d.SkeletonTest" },
+        { "id": "soft-keyboard-test", "class": "SoftKeyboardTest" },
+        { "id": "sorted-sprite-test", "class": "SortedSpriteTest" },
+        { "id": "sprite-batch-rotation-test", "class": "SpriteBatchRotationTest" },
+        { "id": "sprite-batch-shader-test", "class": "SpriteBatchShaderTest" },
+        { "id": "sprite-batch-test", "class": "SpriteBatchTest" },
+        { "id": "sprite-cache-offset-test", "class": "SpriteCacheOffsetTest" },
+        { "id": "sprite-cache-test", "class": "SpriteCacheTest" },
+        { "id": "stage-debug-test", "class": "StageDebugTest" },
+        { "id": "stage-performance-test", "class": "StagePerformanceTest" },
+        { "id": "stage-test", "class": "StageTest" },
+        { "id": "super-koalio", "class": "superkoalio.SuperKoalio" },
+        { "id": "system-cursor-test", "class": "SystemCursorTest" },
+        { "id": "table-layout-test", "class": "TableLayoutTest" },
+        { "id": "table-test", "class": "TableTest" },
+        { "id": "tangential-acceleration-test", "class": "g3d.TangentialAccelerationTest" },
+        { "id": "text-area-test", "class": "TextAreaTest" },
+        { "id": "text-area-test2", "class": "TextAreaTest2" },
+        { "id": "text-area-test3", "class": "TextAreaTest3" },
+        { "id": "text-button-test", "class": "TextButtonTest" },
+        {
+          "id": "text-input-dialog-test",
+          "class": "TextInputDialogTest",
+          "coverage": "manual",
+          "note": "Requires a user response to a dialog."
+        },
+        { "id": "texture-atlas-test", "class": "TextureAtlasTest" },
+        {
+          "id": "texture-download-test",
+          "class": "TextureDownloadTest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        { "id": "texture-format-test", "class": "TextureFormatTest" },
+        { "id": "tide-map-asset-manager-test", "class": "TideMapAssetManagerTest" },
+        { "id": "tide-map-direct-loader-test", "class": "TideMapDirectLoaderTest" },
+        { "id": "tiled-drawable-test", "class": "TiledDrawableTest" },
+        { "id": "tile-test", "class": "TileTest" },
+        { "id": "tiled-map-animation-loading-test", "class": "TiledMapAnimationLoadingTest" },
+        { "id": "tiled-map-asset-manager-test", "class": "TiledMapAssetManagerTest" },
+        { "id": "tiled-map-group-layer-test", "class": "TiledMapGroupLayerTest" },
+        { "id": "tiled-map-atlas-asset-manager-test", "class": "TiledMapAtlasAssetManagerTest" },
+        { "id": "tiled-map-direct-loader-test", "class": "TiledMapDirectLoaderTest" },
+        { "id": "tiled-map-modified-external-tileset-test", "class": "TiledMapModifiedExternalTilesetTest" },
+        { "id": "tiled-map-object-loading-test", "class": "TiledMapObjectLoadingTest" },
+        { "id": "tiled-map-object-property-test", "class": "TiledMapObjectPropertyTest" },
+        { "id": "tiled-map-bench", "class": "bench.TiledMapBench" },
+        { "id": "tiled-map-layer-offset-test", "class": "TiledMapLayerOffsetTest" },
+        {
+          "id": "timer-test",
+          "class": "TimerTest",
+          "platforms": [],
+          "note": "Excluded by the existing TeaVM test list due to compilation errors."
+        },
+        { "id": "time-utils-test", "class": "TimeUtilsTest" },
+        { "id": "touchpad-test", "class": "TouchpadTest" },
+        { "id": "tree-test", "class": "TreeTest" },
+        { "id": "ui-simple-test", "class": "UISimpleTest" },
+        { "id": "ui-test", "class": "UITest" },
+        { "id": "uniform-buffer-objects-test", "class": "gles3.UniformBufferObjectsTest" },
+        {
+          "id": "utf-font-test",
+          "class": "UtfFontTest",
+          "platforms": ["web"],
+          "note": "TeaVM emits a control character in this fixture that MSVC rejects."
+        },
+        { "id": "vector2d-test", "class": "Vector2dTest" },
+        { "id": "vertex-array-test", "class": "gles2.VertexArrayTest" },
+        { "id": "vertex-buffer-object-shader-test", "class": "VertexBufferObjectShaderTest" },
+        {
+          "id": "vibrator-test",
+          "class": "VibratorTest",
+          "coverage": "manual",
+          "note": "Requires vibration hardware."
+        },
+        { "id": "viewport-test1", "class": "ViewportTest1" },
+        { "id": "viewport-test2", "class": "ViewportTest2" },
+        { "id": "viewport-test3", "class": "ViewportTest3" },
+        { "id": "y-down-test", "class": "YDownTest" },
+        {
+          "id": "free-type-font-loader-test",
+          "class": "extensions.FreeTypeFontLoaderTest",
+          "runtimeFeatures": ["freetype"]
+        },
+        {
+          "id": "free-type-dispose-test",
+          "class": "extensions.FreeTypeDisposeTest",
+          "runtimeFeatures": ["freetype"]
+        },
+        {
+          "id": "free-type-metrics-test",
+          "class": "extensions.FreeTypeMetricsTest",
+          "runtimeFeatures": ["freetype"]
+        },
+        {
+          "id": "free-type-pack-test",
+          "class": "extensions.FreeTypePackTest",
+          "runtimeFeatures": ["freetype"]
+        },
+        {
+          "id": "free-type-atlas-test",
+          "class": "extensions.FreeTypeAtlasTest",
+          "runtimeFeatures": ["freetype"]
+        },
+        {
+          "id": "free-type-test",
+          "class": "extensions.FreeTypeTest",
+          "runtimeFeatures": ["freetype"]
+        },
+        {
+          "id": "international-fonts-test",
+          "class": "extensions.InternationalFontsTest",
+          "runtimeFeatures": ["freetype"]
+        },
+        { "id": "png-test", "class": "PngTest" },
+        { "id": "json-test", "class": "JsonTest" },
+        { "id": "quad-tree-float-test", "class": "QuadTreeFloatTest" },
+        { "id": "quad-tree-float-nearest-test", "class": "QuadTreeFloatNearestTest" }
+      ]
+    }
+  ]
+}

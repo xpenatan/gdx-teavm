@@ -129,10 +129,15 @@ public class GLFWApplication implements GLFWApplicationBase {
             loop();
             cleanupWindows();
         } catch (Throwable t) {
-            t.printStackTrace(System.out);
+            onError(t);
         } finally {
             cleanup();
         }
+    }
+
+    /** Called if the render loop or window cleanup fails. */
+    protected void onError(Throwable error) {
+        error.printStackTrace(System.out);
     }
 
     private boolean isWindowRendered(boolean isRendered, boolean update) {

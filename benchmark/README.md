@@ -24,7 +24,7 @@ There is no test-name registry, string resolver, alias list, reflection, or benc
 the test class. To use another test, create that test object in the corresponding launchers. Separate launcher
 classes and Gradle tasks can be added when multiple test benchmarks need to coexist.
 
-The LWJGL3 task uses `examples/basic/assets` as its working directory. TeaVM C packages the same complete
+The LWJGL3 task uses `examples/suite/assets` as its working directory. TeaVM C packages the same complete
 asset directory, allowing test objects to use their normal runtime assets.
 
 ## Running the comparison
