@@ -85,20 +85,4 @@ public class TeaVMCCoroutineTransformationTest {
         assertThat(casts.get(0).getTargetType()).isEqualTo(ValueType.arrayOf(ValueType.INTEGER));
         assertThat(casts.get(0).isWeak()).isTrue();
     }
-
-    @Test
-    public void compatibilityIsLimitedToTeaVM0150() {
-        assertThat(TeaVMCCompatibilityTarget.isRequired("0.15.0")).isTrue();
-        assertThat(TeaVMCCompatibilityTarget.isRequired("0.15.1")).isFalse();
-        assertThat(TeaVMCCompatibilityTarget.isRequired("0.16.0")).isFalse();
-    }
-
-    @Test
-    public void detectsResolvedTeaVMVersion() {
-        String version = TeaVMCCompatibilityTarget.detectTeaVMVersion();
-
-        assertThat(version).isNotNull();
-        assertThat(TeaVMCCompatibilityTarget.isRequired()).isEqualTo(
-                TeaVMCCompatibilityTarget.AFFECTED_TEAVM_VERSION.equals(version));
-    }
 }

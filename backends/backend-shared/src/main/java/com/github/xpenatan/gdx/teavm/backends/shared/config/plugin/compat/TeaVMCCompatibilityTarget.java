@@ -2,97 +2,73 @@ package com.github.xpenatan.gdx.teavm.backends.shared.config.plugin.compat;
 
 import com.github.xpenatan.gdx.teavm.backends.shared.config.plugin.DelegatingTeaVMTarget;
 import com.github.xpenatan.gdx.teavm.backends.shared.config.plugin.TeaVMTargetInstaller;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import org.teavm.model.ListableClassReaderSource;
 import org.teavm.model.MethodReader;
 import org.teavm.model.MethodReference;
 import org.teavm.model.Program;
-import org.teavm.model.lowlevel.Characteristics;
-import org.teavm.model.lowlevel.ClassInitializerEliminator;
-import org.teavm.model.lowlevel.ShadowStackTransformer;
-import org.teavm.model.lowlevel.WriteBarrierInsertion;
-import org.teavm.model.util.AsyncMethodFinder;
+import org.teavm.model.ValueType;
+import org.teavm.model.instructions.ArrayElementType;
+import org.teavm.model.instructions.CastInstruction;
+import org.teavm.model.instructions.InvokeInstruction;
+import org.teavm.model.instructions.UnwrapArrayInstruction;
+import org.teavm.runtime.Fiber;
 import org.teavm.vm.TeaVMTarget;
-import org.teavm.vm.TeaVMTargetController;
 import org.teavm.vm.spi.TeaVMHost;
 
-/** Backports corrected C coroutine lowering for TeaVM 0.15.0 while retaining the remaining CTarget passes. */
+/** Preserves array element types when a TeaVM C fiber resumes. */
 public final class TeaVMCCompatibilityTarget extends DelegatingTeaVMTarget {
-    static final String AFFECTED_TEAVM_VERSION = "0.15.0";
-    private static final Pattern TEAVM_CORE_JAR = Pattern.compile("teavm-core-([^/\\\\]+)\\.jar$");
-
-    private TeaVMTargetController controller;
-    private ClassInitializerEliminator classInitializerEliminator;
-    private ShadowStackTransformer shadowStackTransformer;
-    private WriteBarrierInsertion writeBarrierInsertion;
-    private Set<MethodReference> asyncMethods = Set.of();
-    private boolean hasThreads;
+    private static final MethodReference POP_OBJECT = new MethodReference(Fiber.class, "popObject", Object.class);
 
     public TeaVMCCompatibilityTarget(TeaVMTarget delegate) {
         super(delegate);
     }
 
     public static void install(TeaVMHost host) {
-        if(!isRequired()) {
-            return;
-        }
         TeaVMTargetInstaller.install(host, TeaVMCCompatibilityTarget.class, TeaVMCCompatibilityTarget::new);
-    }
-
-    static boolean isRequired() {
-        return isRequired(detectTeaVMVersion());
-    }
-
-    static boolean isRequired(String version) {
-        // Source/composite builds do not expose artifact metadata. gdx-teavm currently pins 0.15.0,
-        // so keep the backport enabled when the version cannot be discovered.
-        return version == null || AFFECTED_TEAVM_VERSION.equals(version);
-    }
-
-    static String detectTeaVMVersion() {
-        Package teaVMPackage = TeaVMTarget.class.getPackage();
-        if(teaVMPackage != null && teaVMPackage.getImplementationVersion() != null) {
-            return teaVMPackage.getImplementationVersion();
-        }
-        if(TeaVMTarget.class.getProtectionDomain() == null
-                || TeaVMTarget.class.getProtectionDomain().getCodeSource() == null) {
-            return null;
-        }
-        String location = TeaVMTarget.class.getProtectionDomain().getCodeSource().getLocation().toExternalForm();
-        Matcher matcher = TEAVM_CORE_JAR.matcher(location);
-        return matcher.find() ? matcher.group(1) : null;
-    }
-
-    @Override
-    public void setController(TeaVMTargetController controller) {
-        super.setController(controller);
-        this.controller = controller;
-        Characteristics characteristics = new Characteristics(controller.getUnprocessedClassSource());
-        classInitializerEliminator = new ClassInitializerEliminator(controller.getUnprocessedClassSource());
-        shadowStackTransformer = new ShadowStackTransformer(characteristics);
-        writeBarrierInsertion = new WriteBarrierInsertion(characteristics);
-    }
-
-    @Override
-    public void analyzeBeforeOptimizations(ListableClassReaderSource classSource) {
-        super.analyzeBeforeOptimizations(classSource);
-        AsyncMethodFinder asyncFinder = new AsyncMethodFinder(controller.getDependencyInfo().getCallGraph(),
-                controller.getDependencyInfo());
-        asyncFinder.find(classSource);
-        asyncMethods = new HashSet<>(asyncFinder.getAsyncMethods());
-        asyncMethods.addAll(asyncFinder.getAsyncFamilyMethods());
-        hasThreads = asyncFinder.hasAsyncMethods();
     }
 
     @Override
     public void afterOptimizations(Program program, MethodReader method) {
-        classInitializerEliminator.apply(program);
-        new TeaVMCCoroutineTransformation(controller.getUnprocessedClassSource(), asyncMethods, hasThreads)
-                .apply(program, method.getReference());
-        shadowStackTransformer.apply(program, method);
-        writeBarrierInsertion.apply(program);
+        super.afterOptimizations(program, method);
+        preserveRestoredArrayTypes(program);
+    }
+
+    static void preserveRestoredArrayTypes(Program program) {
+        for(var block : program.getBasicBlocks()) {
+            for(var instruction : block) {
+                if(instruction instanceof CastInstruction cast && cast.isWeak()
+                        && cast.getTargetType() instanceof ValueType.Array array
+                        && cast.getPrevious() instanceof InvokeInstruction pop
+                        && POP_OBJECT.equals(pop.getMethod()) && pop.getReceiver() == cast.getValue()) {
+                    unwrapRestoredArray(program, cast, array);
+                }
+            }
+        }
+    }
+
+    private static void unwrapRestoredArray(Program program, CastInstruction cast, ValueType.Array array) {
+        if(cast.getNext() instanceof UnwrapArrayInstruction unwrap && unwrap.getArray() == cast.getReceiver()) {
+            return;
+        }
+        // The unwrap emits the same pointer in C and carries the element type through register allocation.
+        var restored = program.createVariable();
+        var data = new UnwrapArrayInstruction(elementType(array.getItemType()));
+        data.setArray(restored);
+        data.setReceiver(cast.getReceiver());
+        data.setLocation(cast.getLocation());
+        cast.setReceiver(restored);
+        cast.insertNext(data);
+    }
+
+    private static ArrayElementType elementType(ValueType type) {
+        if(!(type instanceof ValueType.Primitive primitive)) return ArrayElementType.OBJECT;
+        return switch(primitive.getKind()) {
+            case BOOLEAN, BYTE -> ArrayElementType.BYTE;
+            case CHARACTER -> ArrayElementType.CHAR;
+            case SHORT -> ArrayElementType.SHORT;
+            case INTEGER -> ArrayElementType.INT;
+            case LONG -> ArrayElementType.LONG;
+            case FLOAT -> ArrayElementType.FLOAT;
+            case DOUBLE -> ArrayElementType.DOUBLE;
+        };
     }
 }
