@@ -14,6 +14,7 @@ public final class GlfwSuiteLauncher {
         config.setWindowedMode(960, 640);
         config.setInitialVisible(!check);
         config.setOpenGLEmulation(GLFWApplicationConfiguration.GLEmulation.GL30, 3, 3);
+        config.setGraphicsFactory(GlfwSuiteShaders::createGraphics, GLFWApplicationConfiguration.ClientApi.OPENGL);
         String[] outcome = new String[1];
         ExampleSuite suite = new ExampleSuite(GeneratedExamples.cases(), id, check ? (caseId, passed, detail) -> {
             outcome[0] = "GDX-EXAMPLE " + (passed ? "PASS " : "FAIL ") + caseId + (passed ? "" : " " + detail);

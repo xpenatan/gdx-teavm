@@ -185,16 +185,13 @@ jobs:
           distribution: 'zulu'
           java-version: 17
 
-      - name: Prepare GLFW macOS software renderer retry source
-        run: |
-          set -euo pipefail
-
-          GLFW_SRC="$RUNNER_TEMP/glfw"
-
-          git init "$GLFW_SRC"
-          git -C "$GLFW_SRC" remote add origin https://github.com/glfw/glfw.git
-          git -C "$GLFW_SRC" fetch --depth 1 origin pull/2571/head
-          git -C "$GLFW_SRC" checkout FETCH_HEAD
+      - name: Check out GLFW with the macOS software renderer fallback
+        uses: actions/checkout@v7
+        with:
+          repository: glfw/glfw
+          ref: 0ff9822c38e2023543efae005cf222b7f38833b1 # glfw/glfw#2571
+          path: build/glfw-runtime-source
+          persist-credentials: false
 
       - name: Change wrapper permissions
         run: chmod +x ./gradlew
@@ -240,7 +237,7 @@ jobs:
 
           SOURCE_DIR="$GITHUB_WORKSPACE/examples/suite/build/dist/glfw/${{ matrix.example.case }}"
           BUILD_DIR="$SOURCE_DIR/build/cmake-runtime"
-          GLFW_SRC="$RUNNER_TEMP/glfw"
+          GLFW_SRC="$GITHUB_WORKSPACE/build/glfw-runtime-source"
 
           cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" \
             -DCMAKE_BUILD_TYPE=Debug \
