@@ -36,10 +36,12 @@ public final class TeaVMCCompatibilityTarget extends DelegatingTeaVMTarget {
     }
 
     public static void install(TeaVMHost host) {
-        if(!isRequired()) {
-            return;
+        String version = detectTeaVMVersion();
+        if("0.17.1".equals(version)) {
+            TeaVMTargetInstaller.install(host, TeaVMCArrayRestoreTarget.class, TeaVMCArrayRestoreTarget::new);
+        } else if(isRequired(version)) {
+            TeaVMTargetInstaller.install(host, TeaVMCCompatibilityTarget.class, TeaVMCCompatibilityTarget::new);
         }
-        TeaVMTargetInstaller.install(host, TeaVMCCompatibilityTarget.class, TeaVMCCompatibilityTarget::new);
     }
 
     static boolean isRequired() {
@@ -47,8 +49,7 @@ public final class TeaVMCCompatibilityTarget extends DelegatingTeaVMTarget {
     }
 
     static boolean isRequired(String version) {
-        // Source/composite builds do not expose artifact metadata. gdx-teavm currently pins 0.15.0,
-        // so keep the backport enabled when the version cannot be discovered.
+        // Keep the legacy coroutine fallback for source builds without artifact metadata.
         return version == null || AFFECTED_TEAVM_VERSION.equals(version);
     }
 
