@@ -6,7 +6,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <TargetConditionals.h>
 #include <OpenGLES/ES3/gl.h>
 
 int32_t gdx_teavm_ios_controller_count(void);
@@ -32,28 +31,20 @@ static int teavm_ios_sigwaitinfo(const sigset_t* signals, siginfo_t* info) {
 #define sigwaitinfo teavm_ios_sigwaitinfo
 
 static GLuint gdx_teavm_ios_stage_rgb(const void* pixels, int64_t bytes) {
-#if TARGET_OS_SIMULATOR
-    if (bytes > 0) {
-        const char* renderer = (const char*)glGetString(GL_RENDERER);
-        if (renderer == NULL || strstr(renderer, "ANGLE Metal Renderer") == NULL) return 0;
-        GLint bound = 0;
-        glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &bound);
-        if (bound == 0) {
-            // ANGLE's client-memory RGB conversion writes each row directly to a Metal texture.
-            // The simulator requires staged writes. A pixel unpack buffer selects that path
-            // while keeping the original GL texture format and all pixel-store settings.
-            GLuint buffer = 0;
-            glGenBuffers(1, &buffer);
-            glBindBuffer(GL_PIXEL_UNPACK_BUFFER, buffer);
-            // The last RGB texel may end inside the final aligned word. Copy only client bytes.
-            GLsizeiptr aligned = (GLsizeiptr)((bytes + 7) & ~(int64_t)7);
-            glBufferData(GL_PIXEL_UNPACK_BUFFER, aligned, aligned == bytes ? pixels : NULL, GL_STREAM_DRAW);
-            if (aligned != bytes) glBufferSubData(GL_PIXEL_UNPACK_BUFFER, 0, (GLsizeiptr)bytes, pixels);
-            return buffer;
-        }
-    }
-#endif
-    return 0;
+    if (bytes <= 0) return 0;
+    GLint bound = 0;
+    glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &bound);
+    if (bound != 0) return 0;
+
+    // Stage RGB conversion with GLES 3 so the texture keeps its format and unpack settings.
+    GLuint buffer = 0;
+    glGenBuffers(1, &buffer);
+    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, buffer);
+    // The last RGB texel may end inside the final aligned word. Copy only client bytes.
+    GLsizeiptr aligned = (GLsizeiptr)((bytes + 7) & ~(int64_t)7);
+    glBufferData(GL_PIXEL_UNPACK_BUFFER, aligned, aligned == bytes ? pixels : NULL, GL_STREAM_DRAW);
+    if (aligned != bytes) glBufferSubData(GL_PIXEL_UNPACK_BUFFER, 0, (GLsizeiptr)bytes, pixels);
+    return buffer;
 }
 
 static void gdx_teavm_ios_glTexImage2D(GLenum target, GLint level, GLint internalFormat,
