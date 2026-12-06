@@ -33,8 +33,8 @@ def build_summary(root: Path, platforms) -> tuple[str, list[str]]:
         "",
         "FPS comes from each backend's frame counter after capture. Open `index.html` in the proof artifact for the JVM reference, screenshots, videos and comparison details.",
         "",
-        "| TeaVM C platform | Example | JVM comparison | Samples | Average FPS | Min FPS | Max FPS | Latest FPS |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |",
+        "| TeaVM C platform | Example | Runtime | Frames vs JVM | Samples | Average FPS | Min FPS | Max FPS | Latest FPS |",
+        "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     missing: list[str] = []
 
@@ -44,17 +44,18 @@ def build_summary(root: Path, platforms) -> tuple[str, list[str]]:
             folder = root / platform / example
             values = collect_fps(folder)
             comparison = folder / "comparison.json"
-            status = (
-                json.loads(comparison.read_text(encoding="utf-8"))["status"] if comparison.is_file() else "MISSING"
-            )
+            report = json.loads(comparison.read_text(encoding="utf-8")) if comparison.is_file() else {}
+            runtime = report.get("runtime", "UNVERIFIED")
+            visual = report.get("visual", "UNVERIFIED")
+            row = f"| {platform_label} | {example} | {runtime} | {visual}"
             if not values:
                 missing.append(f"{platform}/{example}")
-                lines.append(f"| {platform_label} | {example} | {status} | 0 | — | — | — | — |")
+                lines.append(f"{row} | 0 | — | — | — | — |")
                 continue
 
             average = sum(values) / len(values)
             lines.append(
-                f"| {platform_label} | {example} | {status} | {len(values)} | {format_fps(average)} | "
+                f"{row} | {len(values)} | {format_fps(average)} | "
                 f"{format_fps(min(values))} | {format_fps(max(values))} | {format_fps(values[-1])} |"
             )
 

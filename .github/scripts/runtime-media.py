@@ -203,7 +203,8 @@ def media_links(root, platform, case, report):
     thumbnail = ""
     if (folder / "screenshot.png").is_file():
         thumbnail = f'<a href="{rel}screenshot.png"><img loading="lazy" width="160" height="90" src="{rel}screenshot.png" alt="{platform} {case}"></a>'
-    return f"<td>{thumbnail}<strong>{html.escape(report['status'])}</strong>{html.escape(report['detail'])}<div>{' · '.join(links)}</div></td>"
+    visual = report["visual"] if platform == "jvm" else "JVM frames " + report["visual"]
+    return f"<td>{thumbnail}<strong>Runtime {report['runtime']}</strong><div>{visual}</div>{html.escape(report['detail'])}<div>{' · '.join(links)}</div></td>"
 
 
 def main():
@@ -227,8 +228,10 @@ def main():
                 (folder / name).unlink(missing_ok=True)
             result_file = folder / "result.txt"
             result = result_file.read_text(encoding="utf-8").strip() if result_file.is_file() else ""
+            runtime = "PASS" if result == "PASS " + case else ("FAIL" if result else "MISSING")
+            visual = "UNAVAILABLE"
             problems = []
-            if result != "PASS " + case:
+            if runtime != "PASS":
                 problems.append(
                     result.removeprefix("FAIL " + case + " ") or "The capture job did not return a runtime result."
                 )
@@ -240,20 +243,25 @@ def main():
                 if platform == "jvm":
                     if not problems:
                         reference = actual
+                        visual = "REFERENCE"
                 elif reference is None:
+                    visual = "NO REFERENCE"
                     problems.append("JVM reference failed or is missing.")
                 else:
                     mean, tile, frame = compare(reference, actual)
                     detail = f"Mean {mean:.2f}, worst tile {tile:.2f}."
                     if mean > MAX_MEAN or tile > MAX_TILE_MEAN:
+                        visual = "DIFFER"
                         write_difference(root / "jvm" / case, folder, frame)
                         problems.append(f"JVM image mismatch at {frame / RATE:.3f}s.")
+                    else:
+                        visual = "MATCH" if frames == FRAMES else "PARTIAL MATCH"
             except (OSError, ValueError, IndexError, KeyError, EOFError, subprocess.SubprocessError) as error:
                 problems.append(str(error))
-            status = "PASS" if not problems else ("FAIL" if result else "MISSING")
+            status = "FAIL" if runtime == "PASS" and problems else runtime
             failed += bool(problems)
             detail = " ".join([*problems, detail]).strip()
-            entry = {"status": status, "detail": detail, "frames": frames}
+            entry = {"status": status, "runtime": runtime, "visual": visual, "detail": detail, "frames": frames}
             reports[case, platform] = entry
             (folder / "comparison.json").write_text(json.dumps(entry) + "\n", encoding="utf-8")
             print(platform, case, status, detail, flush=True)
