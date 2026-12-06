@@ -1,5 +1,6 @@
 package com.github.xpenatan.gdx.teavm.examples.basic.tests.webgl;
 
+import com.badlogic.gdx.Application.ApplicationType;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
@@ -25,6 +26,8 @@ import net.mgsx.gltf.scene3d.scene.Scene;
 import net.mgsx.gltf.scene3d.scene.SceneAsset;
 import net.mgsx.gltf.scene3d.scene.SceneManager;
 import net.mgsx.gltf.scene3d.scene.SceneSkybox;
+import net.mgsx.gltf.scene3d.shaders.PBRShaderConfig;
+import net.mgsx.gltf.scene3d.shaders.PBRShaderProvider;
 import net.mgsx.gltf.scene3d.utils.IBLBuilder;
 
 public class GLTFQuickStartExample extends ApplicationAdapter implements ExampleCheck {
@@ -64,7 +67,15 @@ public class GLTFQuickStartExample extends ApplicationAdapter implements Example
         assetManager.load(MODEL_ASSET, SceneAsset.class, params);
 
         // create scene
-        sceneManager = new SceneManager();
+        if(Gdx.app.getType() == ApplicationType.Desktop) {
+            // Both desktop suite launchers request a 3.3 core profile, including on macOS.
+            PBRShaderConfig shader = PBRShaderProvider.createDefaultConfig();
+            shader.glslVersion = "#version 330 core\n#define GLSL3\n";
+            shader.numBones = 24;
+            sceneManager = new SceneManager(PBRShaderProvider.createDefault(shader), PBRShaderProvider.createDefaultDepth(shader.numBones));
+        } else {
+            sceneManager = new SceneManager();
+        }
 
         // setup camera (The BoomBox model is very small so you may need to adapt camera settings for your scene)
         camera = new PerspectiveCamera(60f, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
