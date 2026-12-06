@@ -8,12 +8,18 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Cubemap;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.PerspectiveCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.utils.BufferUtils;
+import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.TimeUtils;
 import com.github.xpenatan.gdx.teavm.examples.shared.ExampleCheck;
+import com.github.xpenatan.gdx.teavm.examples.shared.ExampleProof;
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
 import net.mgsx.gltf.loaders.glb.GLBAssetLoader;
 import net.mgsx.gltf.loaders.glb.GLBLoader;
 import net.mgsx.gltf.loaders.gltf.GLTFAssetLoader;
@@ -133,6 +139,36 @@ public class GLTFQuickStartExample extends ApplicationAdapter implements Example
         sceneManager.updateViewport(width, height);
     }
 
+    private void verifyLightingTextures() {
+        IntBuffer previous = BufferUtils.newIntBuffer(1);
+        Gdx.gl.glGetIntegerv(GL30.GL_READ_FRAMEBUFFER_BINDING, previous);
+        int framebuffer = Gdx.gl.glGenFramebuffer();
+        Gdx.gl.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, framebuffer);
+        try {
+            verifyLightingTexel("BRDF lookup", brdfLUT.getTextureObjectHandle(), GL20.GL_TEXTURE_2D, 0, brdfLUT.getWidth() / 2);
+            int size = specularCubemap.getWidth();
+            for (int level = 0; size > 0; level++, size /= 2) {
+                verifyLightingTexel("sky radiance", specularCubemap.getTextureObjectHandle(), GL20.GL_TEXTURE_CUBE_MAP_POSITIVE_Y,
+                        level, size / 2);
+            }
+        } finally {
+            Gdx.gl.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, previous.get(0));
+            Gdx.gl.glDeleteFramebuffer(framebuffer);
+        }
+    }
+
+    private void verifyLightingTexel(String name, int texture, int face, int level, int coordinate) {
+        Gdx.gl.glFramebufferTexture2D(GL30.GL_READ_FRAMEBUFFER, GL20.GL_COLOR_ATTACHMENT0, face, texture, level);
+        if (Gdx.gl.glCheckFramebufferStatus(GL30.GL_READ_FRAMEBUFFER) != GL20.GL_FRAMEBUFFER_COMPLETE) {
+            throw new GdxRuntimeException(name + " level " + level + " is incomplete");
+        }
+        ByteBuffer pixel = BufferUtils.newByteBuffer(4);
+        Gdx.gl.glReadPixels(coordinate, coordinate, 1, 1, GL20.GL_RGBA, GL20.GL_UNSIGNED_BYTE, pixel);
+        if (pixel.get(0) == 0 && pixel.get(1) == 0 && pixel.get(2) == 0) {
+            throw new GdxRuntimeException(name + " level " + level + " is black on " + Gdx.graphics.getGLVersion().getRendererString());
+        }
+    }
+
     @Override
     public void render() {
 
@@ -163,13 +199,17 @@ public class GLTFQuickStartExample extends ApplicationAdapter implements Example
 
     @Override
     public void dispose() {
-        sceneManager.dispose();
-        Texture.setAssetManager(null);
-        assetManager.dispose();
-        environmentCubemap.dispose();
-        diffuseCubemap.dispose();
-        specularCubemap.dispose();
-        brdfLUT.dispose();
-        skybox.dispose();
+        try {
+            if (ExampleProof.isCapturing() && Gdx.gl30 != null && brdfLUT != null) verifyLightingTextures();
+        } finally {
+            sceneManager.dispose();
+            Texture.setAssetManager(null);
+            assetManager.dispose();
+            environmentCubemap.dispose();
+            diffuseCubemap.dispose();
+            specularCubemap.dispose();
+            brdfLUT.dispose();
+            skybox.dispose();
+        }
     }
 }
