@@ -102,7 +102,8 @@ public class TeaAndroidView extends GLSurfaceView implements GLSurfaceView.Rende
                                  javax.microedition.khronos.egl.EGLConfig config) {
         if(!started) {
             started = true;
-            nativeStart(prepareAssetRoot().getAbsolutePath());
+            File external = getContext().getExternalFilesDir(null);
+            nativeStart(prepareAssetRoot().getAbsolutePath(), external == null ? null : external.getAbsolutePath());
             syncConnectedControllers();
         }
         else if(!disposed) {
@@ -477,7 +478,7 @@ public class TeaAndroidView extends GLSurfaceView implements GLSurfaceView.Rende
     }
 
     // Lifecycle and rendering callbacks share the same TeaVM runtime state.
-    private synchronized native void nativeStart(String workingDirectory);
+    private synchronized native void nativeStart(String workingDirectory, String externalDirectory);
     private synchronized native void nativeResize(int width, int height);
     private synchronized native void nativeRender();
     private synchronized native void nativePause();

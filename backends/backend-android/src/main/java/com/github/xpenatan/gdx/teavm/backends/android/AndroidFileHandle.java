@@ -42,11 +42,12 @@ public final class AndroidFileHandle extends FileHandle {
     @Override
     public File file() {
         if(type == FileType.External) {
+            if(AndroidFiles.externalPath == null) throw new GdxRuntimeException("External storage is unavailable.");
             return new File(AndroidFiles.externalPath, file.getPath());
         }
         if(type == FileType.Local) {
             return new File(AndroidFiles.localPath, file.getPath());
         }
-        return file;
+        return super.file();
     }
 }

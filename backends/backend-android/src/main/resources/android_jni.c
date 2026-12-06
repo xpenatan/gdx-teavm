@@ -1,5 +1,7 @@
 #include <jni.h>
 #include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 int main(int argc, char** argv);
@@ -15,13 +17,27 @@ void gdx_teavm_android_controller_disconnect(int32_t deviceId);
 void gdx_teavm_android_controller_button(int32_t deviceId, int32_t buttonCode, float value);
 void gdx_teavm_android_controller_axis(int32_t deviceId, int32_t axisCode, float value);
 
+static char* external_storage;
+
+char* gdx_teavm_android_external_storage(void) {
+    return external_storage;
+}
+
 JNIEXPORT void JNICALL Java_com_github_xpenatan_gdx_teavm_android_TeaAndroidView_nativeStart(
-        JNIEnv* env, jobject obj, jstring workingDirectory) {
+        JNIEnv* env, jobject obj, jstring workingDirectory, jstring externalDirectory) {
     (void) obj;
     const char* workingDirectoryChars = (*env)->GetStringUTFChars(env, workingDirectory, 0);
     if(workingDirectoryChars != NULL) {
         chdir(workingDirectoryChars);
         (*env)->ReleaseStringUTFChars(env, workingDirectory, workingDirectoryChars);
+    }
+    free(external_storage);
+    external_storage = NULL;
+    if(externalDirectory != NULL) {
+        const char* path = (*env)->GetStringUTFChars(env, externalDirectory, NULL);
+        if(path == NULL) return;
+        external_storage = strdup(path);
+        (*env)->ReleaseStringUTFChars(env, externalDirectory, path);
     }
     char* argv[] = { "gdx-teavm-android" };
     main(1, argv);

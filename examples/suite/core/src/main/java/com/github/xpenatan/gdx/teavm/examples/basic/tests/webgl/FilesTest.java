@@ -277,8 +277,6 @@ public class FilesTest implements ApplicationListener, ExampleCheck {
     }
 
     private void testClasspath() throws IOException {
-        // no classpath support on ios
-        if(Gdx.app.getType() == ApplicationType.iOS) return;
         FileHandle handle = Gdx.files.classpath("com/badlogic/gdx/utils/lsans-15.png");
         if(!handle.exists()) fail();
         if(handle.isDirectory()) fail();

@@ -133,6 +133,7 @@ public class TFileHandle {
      * {@link FileType#Absolute} and {@link FileType#External} file handles.
      */
     public File file() {
+        if(type == FileType.Internal || type == FileType.Classpath) return new File("assets", file.getPath());
         if(type == FileType.External) return new File(Gdx.files.getExternalStoragePath(), file.getPath());
         return file;
     }
@@ -145,7 +146,7 @@ public class TFileHandle {
     public InputStream read() {
         if(type == FileType.Classpath || type == FileType.Internal) {
             InputStream input;
-            File file1 = new File("assets", path().replace('\\', '/'));
+            File file1 = file();
             try {
                 if(!file1.exists()) {
                     throw new GdxRuntimeException("File not found: " + file1.getAbsolutePath());
@@ -651,13 +652,6 @@ public class TFileHandle {
      * directory will always return false. Note that this can be very slow for internal files on Android!
      */
     public boolean exists() {
-        switch(type) {
-            case Internal:
-                if(file().exists()) return true;
-                // Fall through.
-            case Classpath:
-                return new File("assets", path().replace('\\', '/')).exists();
-        }
         return file().exists();
     }
 
@@ -757,9 +751,6 @@ public class TFileHandle {
      * determined.
      */
     public long length() {
-        if(type == FileType.Classpath || type == FileType.Internal) {
-            return new File("assets", path().replace('\\', '/')).length();
-        }
         return file().length();
     }
 

@@ -3,10 +3,19 @@ package com.github.xpenatan.gdx.teavm.backends.android;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.files.FileHandle;
 import java.io.File;
+import org.teavm.interop.Import;
 
 public final class AndroidFiles implements Files {
-    static public final String externalPath = System.getProperty("user.home") + File.separator;
+    static public final String externalPath = externalPath();
     static public final String localPath = new File("").getAbsolutePath() + File.separator;
+
+    private static String externalPath() {
+        String path = externalStorageDirectory();
+        return path == null ? null : path + File.separator;
+    }
+
+    @Import(name = "gdx_teavm_android_external_storage")
+    private static native String externalStorageDirectory();
 
     @Override
     public FileHandle getFileHandle(String fileName, FileType type) {
@@ -45,7 +54,7 @@ public final class AndroidFiles implements Files {
 
     @Override
     public boolean isExternalStorageAvailable() {
-        return true;
+        return externalPath != null;
     }
 
     @Override
