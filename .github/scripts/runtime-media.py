@@ -15,7 +15,8 @@ from runtime_catalog import PLATFORMS, case_ids
 WIDTH, HEIGHT, FRAMES, RATE = 640, 360, 16, 8
 FRAME_BYTES = WIDTH * HEIGHT * 4
 SMALL_W, SMALL_H = 160, 90
-# Compare area-averaged 4x4 pixels. A local threshold catches a missing label even on a large empty screen.
+# Four area-averaged samples per side cover 16x16 source pixels, about one glyph.
+TILE_SIZE = 4
 MAX_MEAN = 3.0
 MAX_TILE_MEAN = 24.0
 
@@ -149,11 +150,12 @@ def compare(reference, actual):
         ]
         mean = sum(changes) / len(changes)
         tile = 0.0
-        for y in range(0, SMALL_H, 8):
-            height = min(8, SMALL_H - y)
-            for x in range(0, SMALL_W, 8):
-                total = sum(sum(changes[row * SMALL_W + x : row * SMALL_W + x + 8]) for row in range(y, y + height))
-                tile = max(tile, total / (8 * height))
+        for y in range(0, SMALL_H, TILE_SIZE):
+            height = min(TILE_SIZE, SMALL_H - y)
+            for x in range(0, SMALL_W, TILE_SIZE):
+                width = min(TILE_SIZE, SMALL_W - x)
+                total = sum(sum(changes[row * SMALL_W + x : row * SMALL_W + x + width]) for row in range(y, y + height))
+                tile = max(tile, total / (width * height))
         score = max(mean / MAX_MEAN, tile / MAX_TILE_MEAN)
         if score > worst_score:
             worst_score, worst_frame = score, start // stride
