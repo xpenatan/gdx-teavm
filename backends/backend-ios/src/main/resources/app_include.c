@@ -32,8 +32,10 @@ static int teavm_ios_sigwaitinfo(const sigset_t* signals, siginfo_t* info) {
 #define sigwaitinfo teavm_ios_sigwaitinfo
 
 static GLuint gdx_teavm_ios_stage_rgb(const void* pixels, int64_t bytes) {
-#if TARGET_OS_SIMULATOR && __has_include(<MetalANGLEKit/MGLContext.h>)
+#if TARGET_OS_SIMULATOR
     if (bytes > 0) {
+        const char* renderer = (const char*)glGetString(GL_RENDERER);
+        if (renderer == NULL || strstr(renderer, "ANGLE Metal Renderer") == NULL) return 0;
         GLint bound = 0;
         glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &bound);
         if (bound == 0) {

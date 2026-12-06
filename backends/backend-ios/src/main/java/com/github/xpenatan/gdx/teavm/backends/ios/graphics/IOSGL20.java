@@ -1,7 +1,7 @@
 package com.github.xpenatan.gdx.teavm.backends.ios.graphics;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.github.xpenatan.gdx.teavm.backends.shared.utils.BufferAddressUtils;
 import com.github.xpenatan.gdx.teavm.backends.shared.utils.NativeBufferAccess;
@@ -362,7 +362,8 @@ public class IOSGL20 implements GL20 {
     }
 
     private long rgbUnpackBytes(int format, int type, Buffer pixels) {
-        if (format != GL_RGB || type != GL_UNSIGNED_BYTE || pixels == null || !(this instanceof GL30)) return 0;
+        if (format != GL_RGB || type != GL_UNSIGNED_BYTE || pixels == null
+                || !Gdx.graphics.getGLVersion().isVersionEqualToOrHigher(3, 0)) return 0;
         long count = pixels.remaining();
         if (pixels instanceof ByteBuffer) return count;
         if (pixels instanceof ShortBuffer || pixels instanceof CharBuffer) return count * 2;
