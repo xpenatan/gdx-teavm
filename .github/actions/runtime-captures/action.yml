@@ -1,0 +1,32 @@
+name: Runtime capture handoff
+description: Transfer one platform's framebuffer captures between jobs in this workflow run.
+inputs:
+  platform:
+    description: Platform directory under runtime-proof.
+    required: true
+  operation:
+    description: Save after capture or restore for comparison.
+    default: restore
+runs:
+  using: composite
+  steps:
+    # A failed build must supersede any captures from an earlier attempt of the same job.
+    - if: inputs.operation == 'save'
+      shell: bash
+      env:
+        PLATFORM: ${{ inputs.platform }}
+      run: mkdir -p "runtime-proof/$PLATFORM"
+    - if: inputs.operation == 'save'
+      uses: actions/cache/save@v5
+      with:
+        path: runtime-proof/${{ inputs.platform }}
+        key: runtime-frames-${{ github.run_id }}-${{ inputs.platform }}-${{ github.run_attempt }}
+        enableCrossOsArchive: true
+    - if: inputs.operation == 'restore'
+      uses: actions/cache/restore@v5
+      with:
+        path: runtime-proof/${{ inputs.platform }}
+        key: runtime-frames-${{ github.run_id }}-${{ inputs.platform }}-${{ github.run_attempt }}
+        # A retry can reuse the jobs that already passed in this run.
+        restore-keys: runtime-frames-${{ github.run_id }}-${{ inputs.platform }}-
+        enableCrossOsArchive: true

@@ -119,14 +119,11 @@ jobs:
           else
             python3 .github/scripts/runtime-proof.py "$PLATFORM" runtime-proof
           fi
-      - uses: actions/upload-artifact@v7
+      - uses: ./.github/actions/runtime-captures
         if: always()
         with:
-          name: captures-${{ matrix.platform }}
-          path: runtime-proof
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 7
+          platform: ${{ matrix.platform }}
+          operation: save
 
   android:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
@@ -176,14 +173,11 @@ jobs:
           ram-size: 3072M
           emulator-options: -no-snapshot -no-window -no-audio -gpu host -feature -Vulkan -no-boot-anim
           script: python3 .github/scripts/runtime-proof.py android runtime-proof --app examples/suite/platforms/android/build/local/outputs/apk/debug/android-x86_64-debug.apk
-      - uses: actions/upload-artifact@v7
+      - uses: ./.github/actions/runtime-captures
         if: always()
         with:
-          name: captures-android
-          path: runtime-proof
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 7
+          platform: android
+          operation: save
 
   ios:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
@@ -213,14 +207,11 @@ jobs:
           xcrun vtool -show-build "$app/GdxTeaVMIOSSpike" | grep -Ei '^[[:space:]]*platform[[:space:]]+ios[[:space:]]*$'
       - name: Capture every supported case on the simulator
         run: python3 .github/scripts/runtime-proof.py ios runtime-proof --ios-model "iPhone 16e" --app examples/suite/platforms/ios/build/local/xcode-derived/ios/Build/Products/Debug-iphonesimulator/GdxTeaVMIOSSpike.app
-      - uses: actions/upload-artifact@v7
+      - uses: ./.github/actions/runtime-captures
         if: always()
         with:
-          name: captures-ios
-          path: runtime-proof
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 7
+          platform: ios
+          operation: save
 
   merge-runtime-proofs:
     name: Compare TeaVM C with the JVM and publish proof
@@ -232,11 +223,18 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: captures-*
-          path: runtime-proof
-          merge-multiple: true
+      - uses: ./.github/actions/runtime-captures
+        with: { platform: jvm }
+      - uses: ./.github/actions/runtime-captures
+        with: { platform: linux }
+      - uses: ./.github/actions/runtime-captures
+        with: { platform: windows }
+      - uses: ./.github/actions/runtime-captures
+        with: { platform: macos }
+      - uses: ./.github/actions/runtime-captures
+        with: { platform: android }
+      - uses: ./.github/actions/runtime-captures
+        with: { platform: ios }
       - name: Install video tools
         run: |
           sudo apt-get update
