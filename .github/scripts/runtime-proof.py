@@ -225,7 +225,7 @@ def ios_case(device, source, case, dest):
         with (
             (dest / "app.log").open("wb") as log,
             subprocess.Popen(
-                ["xcrun", "simctl", "launch", "--console", device, BUNDLE], stdout=log, stderr=subprocess.STDOUT
+                ["xcrun", "simctl", "launch", "--console-pty", device, BUNDLE], stdout=log, stderr=subprocess.STDOUT
             ) as proc,
         ):
             try:
