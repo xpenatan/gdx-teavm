@@ -8,7 +8,13 @@ import sys
 from pathlib import Path
 
 
-PLATFORMS = ("linux", "macos", "windows", "android", "ios")
+PLATFORMS = {
+    "linux": "Linux (GLFW)",
+    "macos": "macOS (GLFW)",
+    "windows": "Windows (GLFW)",
+    "android": "Android emulator",
+    "ios": "iOS Simulator",
+}
 EXAMPLES = ("basic", "freetype", "controllers")
 LOG_SUFFIXES = {".log", ".txt"}
 FPS_PATTERN = re.compile(r"FPSLogger[^\r\n]*?\bfps\s*:\s*(\d+(?:\.\d+)?)", re.IGNORECASE)
@@ -44,26 +50,26 @@ def format_fps(value: float) -> str:
 
 def build_summary(root: Path) -> tuple[str, list[str]]:
     lines = [
-        "# Runtime example FPS summary",
+        "# Runtime example FPS summary (TeaVM C)",
         "",
         "Collected from libGDX `FPSLogger` output during the GitHub Actions runtime proofs.",
         "",
-        "| Platform | Example | Samples | Average FPS | Min FPS | Max FPS | Latest FPS |",
+        "| TeaVM C platform | Example | Samples | Average FPS | Min FPS | Max FPS | Latest FPS |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     missing: list[str] = []
 
-    for platform in PLATFORMS:
+    for platform, platform_label in PLATFORMS.items():
         for example in EXAMPLES:
             values = collect_fps(root / platform / example)
             if not values:
                 missing.append(f"{platform}/{example}")
-                lines.append(f"| {platform} | {example} | 0 | — | — | — | — |")
+                lines.append(f"| {platform_label} | {example} | 0 | — | — | — | — |")
                 continue
 
             average = sum(values) / len(values)
             lines.append(
-                f"| {platform} | {example} | {len(values)} | {format_fps(average)} | "
+                f"| {platform_label} | {example} | {len(values)} | {format_fps(average)} | "
                 f"{format_fps(min(values))} | {format_fps(max(values))} | {format_fps(values[-1])} |"
             )
 

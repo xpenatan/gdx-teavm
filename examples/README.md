@@ -60,7 +60,7 @@ Use `"coverage": "check"` for a listener that implements `ExampleCheck`, or `"co
 
 ## CI runtime proofs
 
-The `Runtime Examples` workflow publishes one `runtime-examples-proof` artifact per run. Its directories are organized by platform and example, each proof includes the raw `fps.log`, and `fps-summary.md` reports the sample count, average, minimum, maximum, and latest FPS captured from each runtime's libGDX `FPSLogger` output.
+The `Runtime Examples` workflow measures TeaVM C on Linux, macOS and Windows with GLFW, on the Android emulator, and on the iOS Simulator. Each run publishes a `runtime-examples-proof` artifact with a raw `fps.log` for each platform and example. Its `fps-summary.md` table reports the sample count and the average, minimum, maximum and latest FPS from libGDX `FPSLogger`.
 
 ## Other launchers and build styles
 
