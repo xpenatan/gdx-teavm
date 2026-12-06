@@ -202,6 +202,15 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew :examples:suite:platforms:ios:gdx_teavm_ios_build_simulator
+      - name: Build and link the unsigned iPhone app
+        working-directory: examples/suite/platforms/ios/build/local
+        run: |
+          xcodebuild -quiet -project dist/ios/xcode/GdxTeaVMIOSSpike.xcodeproj \
+            -scheme GdxTeaVMIOSSpike -configuration Debug -destination 'generic/platform=iOS' \
+            -derivedDataPath xcode-derived/ios CODE_SIGNING_ALLOWED=NO build
+          app=xcode-derived/ios/Build/Products/Debug-iphoneos/GdxTeaVMIOSSpike.app
+          xcrun lipo "$app/GdxTeaVMIOSSpike" -verify_arch arm64
+          xcrun vtool -show-build "$app/GdxTeaVMIOSSpike" | grep -Ei '^[[:space:]]*platform[[:space:]]+ios[[:space:]]*$'
       - name: Capture every supported case on the simulator
         run: python3 .github/scripts/runtime-proof.py ios runtime-proof --ios-model "iPhone 16e" --app examples/suite/platforms/ios/build/local/xcode-derived/ios/Build/Products/Debug-iphonesimulator/GdxTeaVMIOSSpike.app
       - uses: actions/upload-artifact@v7

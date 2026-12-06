@@ -18,7 +18,7 @@ Then open it with:
 ./gradlew ${IOS_GRADLE_PROJECT_PATH}:${IOS_GRADLE_TASK_PREFIX}_open_xcode
 ```
 
-Run the `GdxTeaVMIOSSpike` target on an iOS simulator first. For a physical device, set your Apple development team in Xcode's Signing & Capabilities tab.
+Select a simulator or a connected iPhone as the Xcode run destination. For a physical device, select your Apple development team in Signing & Capabilities.
 
 The generated project builds the TeaVM CMake target first, then links its bundled static archive into the app. Native C extensions contributed by dependencies are included in that archive.
 

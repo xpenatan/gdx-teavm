@@ -27,7 +27,7 @@ ${IOS_ANGLE_COPY_BUILD_PHASE}
 		1E2A00000000000000000015 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		1E2A000000000000000000B1 /* IOSControllerBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSControllerBridge.swift; sourceTree = "<group>"; };
 		1E2A000000000000000000B2 /* GameController.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GameController.framework; path = System/Library/Frameworks/GameController.framework; sourceTree = SDKROOT; };
-		1E2A000000000000000000B3 /* lib${IOS_NATIVE_LIBRARY_NAME}_bundle.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = "lib${IOS_NATIVE_LIBRARY_NAME}_bundle.a"; path = "../build/cmake-simulator/lib${IOS_NATIVE_LIBRARY_NAME}_bundle.a"; sourceTree = SOURCE_ROOT; };
+		1E2A000000000000000000B3 /* lib${IOS_NATIVE_LIBRARY_NAME}_bundle.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = "lib${IOS_NATIVE_LIBRARY_NAME}_bundle.a"; path = "lib${IOS_NATIVE_LIBRARY_NAME}_bundle.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 ${IOS_GLES_FILE_REFERENCES}
 		1E2A00000000000000000017 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = "../c/release/assets"; sourceTree = SOURCE_ROOT; };
 ${IOS_ANGLE_FILE_REFERENCES}
@@ -178,11 +178,11 @@ ${IOS_ANGLE_COPY_BUILD_PHASE_REF}
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(PROJECT_DIR)/../build/cmake-simulator/lib${IOS_NATIVE_LIBRARY_NAME}_bundle.a",
+				"$(BUILT_PRODUCTS_DIR)/lib${IOS_NATIVE_LIBRARY_NAME}_bundle.a",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nXCODE_ARCHS=\"${ARCHS:-${CURRENT_ARCH:-}}\"\nif [ -z \"$XCODE_ARCHS\" ] || [ \"$XCODE_ARCHS\" = \"undefined_arch\" ]; then\n  XCODE_ARCHS=\"$(uname -m)\"\nfi\nCMAKE_ARCHS=\"$(printf '%s' \"$XCODE_ARCHS\" | tr ' ' ';')\"\nCMAKE_BUILD_DIR=\"$PROJECT_DIR/../build/cmake-simulator\"\ncmake -S \"$PROJECT_DIR/..\" -B \"$CMAKE_BUILD_DIR\" -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphonesimulator -DCMAKE_OSX_ARCHITECTURES=\"$CMAKE_ARCHS\" -DCMAKE_OSX_DEPLOYMENT_TARGET=\"$IPHONEOS_DEPLOYMENT_TARGET\" -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -DCMAKE_BUILD_TYPE=\"$CONFIGURATION\"\ncmake --build \"$CMAKE_BUILD_DIR\" --config \"$CONFIGURATION\" --target \"${IOS_NATIVE_LIBRARY_NAME}_bundle\" --parallel 3\n";
+			shellScript = "set -e\nXCODE_ARCHS=\"${ARCHS:-${CURRENT_ARCH:-}}\"\nif [ -z \"$XCODE_ARCHS\" ] || [ \"$XCODE_ARCHS\" = \"undefined_arch\" ]; then\n  XCODE_ARCHS=\"$(uname -m)\"\nfi\nCMAKE_ARCHS=\"$(printf '%s' \"$XCODE_ARCHS\" | tr ' ' ';')\"\nCMAKE_BUILD_DIR=\"$TARGET_TEMP_DIR/teavm-cmake\"\ncmake -S \"$PROJECT_DIR/..\" -B \"$CMAKE_BUILD_DIR\" -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=\"$SDKROOT\" -DCMAKE_OSX_ARCHITECTURES=\"$CMAKE_ARCHS\" -DCMAKE_OSX_DEPLOYMENT_TARGET=\"$IPHONEOS_DEPLOYMENT_TARGET\" -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -DCMAKE_BUILD_TYPE=\"$CONFIGURATION\"\ncmake --build \"$CMAKE_BUILD_DIR\" --config \"$CONFIGURATION\" --target \"${IOS_NATIVE_LIBRARY_NAME}_bundle\" --parallel 3\ncmake -E copy_if_different \"$CMAKE_BUILD_DIR/lib${IOS_NATIVE_LIBRARY_NAME}_bundle.a\" \"$SCRIPT_OUTPUT_FILE_0\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -318,10 +318,6 @@ ${IOS_FRAMEWORK_SEARCH_PATHS}
 				);
 				INFOPLIST_FILE = Sources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-				LIBRARY_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(PROJECT_DIR)/../build/cmake-simulator",
-				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -365,10 +361,6 @@ ${IOS_FRAMEWORK_SEARCH_PATHS}
 				);
 				INFOPLIST_FILE = Sources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-				LIBRARY_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(PROJECT_DIR)/../build/cmake-simulator",
-				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
