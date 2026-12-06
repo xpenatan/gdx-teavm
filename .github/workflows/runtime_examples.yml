@@ -103,17 +103,21 @@ jobs:
           $mesa = Join-Path $env:MESA_ROOT 'mingw64/bin'
           Copy-Item "$mesa/opengl32.dll","$mesa/libgallium_wgl.dll" -Destination $bin
           $mesa | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-      - name: Capture every supported case
+      # Git Bash prepends Git's UCRT DLLs, which are incompatible with the MINGW64 Mesa renderer.
+      - name: Capture every supported Windows case
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: python .github/scripts/runtime-proof.py windows runtime-proof
+      - name: Capture every supported case on Linux or macOS
+        if: runner.os != 'Windows'
         shell: bash
         env:
           PLATFORM: ${{ matrix.platform }}
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
             xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" python3 .github/scripts/runtime-proof.py "$PLATFORM" runtime-proof
-          elif [[ "$RUNNER_OS" == macOS ]]; then
-            python3 .github/scripts/runtime-proof.py "$PLATFORM" runtime-proof
           else
-            python .github/scripts/runtime-proof.py "$PLATFORM" runtime-proof
+            python3 .github/scripts/runtime-proof.py "$PLATFORM" runtime-proof
           fi
       - uses: actions/upload-artifact@v7
         if: always()
