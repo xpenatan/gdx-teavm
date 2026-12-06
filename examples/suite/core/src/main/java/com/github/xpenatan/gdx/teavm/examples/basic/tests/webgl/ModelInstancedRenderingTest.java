@@ -187,7 +187,15 @@ public class ModelInstancedRenderingTest extends ApplicationAdapter {
     private void setupInstancedMesh() {
         mesh = new Mesh(true, 24, CUBE_INDEX_COUNT,
                 new VertexAttribute(VertexAttributes.Usage.Position, 3, "a_position"),
-                new VertexAttribute(VertexAttributes.Usage.TextureCoordinates, 2, "a_texCoords0"));
+                new VertexAttribute(VertexAttributes.Usage.TextureCoordinates, 2, "a_texCoords0")) {
+            @Override
+            public void unbind(ShaderProgram shader, int[] locations, int[] instanceLocations) {
+                // Both the element buffer and instance attributes belong to the currently bound VAO.
+                indices.unbind();
+                instances.unbind(shader, instanceLocations);
+                vertices.unbind(shader, locations);
+            }
+        };
 
         float size = cubeSize;
         mesh.setVertices(new float[] {
@@ -290,7 +298,8 @@ public class ModelInstancedRenderingTest extends ApplicationAdapter {
     }
 
     private void createBoxField() {
-        texture = new Texture(Gdx.files.internal("custom/modelinstance/zebra.png"));
+        texture = new Texture(Gdx.files.internal("custom/modelinstance/zebra.png"), true);
+        texture.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
         int instanceCountSide = Math.round((float)Math.cbrt(instanceCount));
 
         for(int x = 1; x <= instanceCountSide; x++) {
