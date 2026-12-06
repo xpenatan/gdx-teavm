@@ -219,23 +219,25 @@ def ios_device(app, model):
 
 
 def ios_case(device, source, case, dest):
-    subprocess.run(["xcrun", "simctl", "terminate", device, BUNDLE], check=False, capture_output=True, timeout=20)
     request(source, case)
     try:
         with (
             (dest / "app.log").open("wb") as log,
             subprocess.Popen(
-                ["xcrun", "simctl", "launch", "--console-pty", device, BUNDLE], stdout=log, stderr=subprocess.STDOUT
+                ["xcrun", "simctl", "launch", "--terminate-running-process", "--console-pty", device, BUNDLE],
+                stdout=log, stderr=subprocess.STDOUT,
             ) as proc,
         ):
             try:
                 return fetch_result(source / "result.txt", proc)
             finally:
-                subprocess.run(
-                    ["xcrun", "simctl", "terminate", device, BUNDLE], check=False, capture_output=True, timeout=20
-                )
                 if proc.poll() is None:
+                    # Console-mode simctl forwards the signal to the application it launched.
                     proc.terminate()
+                    try:
+                        proc.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
     finally:
         copy_capture(source, dest)
         (source / "request.txt").unlink(missing_ok=True)
