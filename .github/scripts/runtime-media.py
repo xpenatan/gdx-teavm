@@ -33,14 +33,15 @@ def ffmpeg(*args, data=None):
     return result.stdout
 
 
-def capture(folder, case):
-    result = (folder / "result.txt").read_text(encoding="utf-8").strip()
-    if result != "PASS " + case:
-        raise ValueError(result)
+def capture(folder):
+    if not (folder / "frames.rgba.gz").is_file():
+        raise ValueError("No frames were captured.")
     with gzip.open(folder / "frames.rgba.gz", "rb") as source:
         pixels = source.read(FRAME_BYTES * FRAMES + 1)
-    if len(pixels) != FRAME_BYTES * FRAMES:
-        raise ValueError("incomplete framebuffer sequence")
+    count = len(pixels) // FRAME_BYTES
+    if not count or len(pixels) > FRAME_BYTES * FRAMES:
+        raise ValueError("Invalid framebuffer sequence.")
+    pixels = pixels[: count * FRAME_BYTES]
     raw = [
         "-f",
         "rawvideo",
@@ -78,7 +79,7 @@ def capture(folder, case):
             str(screenshot),
             data=pixels,
         )
-        validate_video(video)
+        validate_video(video, count)
         video.replace(folder / video.name)
         screenshot.replace(folder / screenshot.name)
     samples = ffmpeg(
@@ -92,12 +93,12 @@ def capture(folder, case):
         "pipe:1",
         data=pixels,
     )
-    if len(samples) != SMALL_W * SMALL_H * 3 * FRAMES:
+    if len(samples) != SMALL_W * SMALL_H * 3 * count:
         raise ValueError("incomplete frames for JVM comparison")
-    return samples
+    return samples, count
 
 
-def validate_video(video):
+def validate_video(video, frames=FRAMES):
     info = subprocess.run(
         [
             "ffprobe",
@@ -126,7 +127,7 @@ def validate_video(video):
         stream["width"],
         stream["height"],
         int(stream["nb_read_frames"]),
-    ) != ("h264", "yuv420p", WIDTH, HEIGHT, FRAMES) or abs(float(stream["duration"]) - FRAMES / RATE) > 0.1:
+    ) != ("h264", "yuv420p", WIDTH, HEIGHT, frames) or abs(float(stream["duration"]) - frames / RATE) > 0.1:
         raise ValueError("unexpected video format, duration or frame count")
     ffmpeg("-err_detect", "explode", "-i", str(video), "-f", "null", "-")
 
@@ -192,6 +193,7 @@ def media_links(root, platform, case, report):
     links = []
     for name, label in [
         ("video.mp4", "Video"),
+        ("result.txt", "Runtime result"),
         ("app.log", "Log"),
         ("fps.log", "FPS"),
         ("difference.png", "Difference"),
@@ -223,23 +225,35 @@ def main():
             folder.mkdir(parents=True, exist_ok=True)
             for name in ("video.mp4", "screenshot.png", "difference.png", "comparison.json"):
                 (folder / name).unlink(missing_ok=True)
-            status, detail = "PASS", ""
+            result_file = folder / "result.txt"
+            result = result_file.read_text(encoding="utf-8").strip() if result_file.is_file() else ""
+            problems = []
+            if result != "PASS " + case:
+                problems.append(
+                    result.removeprefix("FAIL " + case + " ") or "The capture job did not return a runtime result."
+                )
+            detail, frames = "", 0
             try:
-                actual = capture(folder, case)
+                actual, frames = capture(folder)
+                if frames != FRAMES:
+                    problems.append(f"Captured {frames} of {FRAMES} frames.")
                 if platform == "jvm":
-                    reference = actual
+                    if not problems:
+                        reference = actual
                 elif reference is None:
-                    raise ValueError("JVM reference failed or is missing")
+                    problems.append("JVM reference failed or is missing.")
                 else:
                     mean, tile, frame = compare(reference, actual)
                     detail = f"Mean {mean:.2f}, worst tile {tile:.2f}."
                     if mean > MAX_MEAN or tile > MAX_TILE_MEAN:
                         write_difference(root / "jvm" / case, folder, frame)
-                        raise ValueError(f"JVM image mismatch at {frame / RATE:.3f}s. " + detail)
+                        problems.append(f"JVM image mismatch at {frame / RATE:.3f}s.")
             except (OSError, ValueError, IndexError, KeyError, EOFError, subprocess.SubprocessError) as error:
-                status, detail = "FAIL", str(error)
-                failed += 1
-            entry = {"status": status, "detail": detail}
+                problems.append(str(error))
+            status = "PASS" if not problems else ("FAIL" if result else "MISSING")
+            failed += bool(problems)
+            detail = " ".join([*problems, detail]).strip()
+            entry = {"status": status, "detail": detail, "frames": frames}
             reports[case, platform] = entry
             (folder / "comparison.json").write_text(json.dumps(entry) + "\n", encoding="utf-8")
             print(platform, case, status, detail, flush=True)

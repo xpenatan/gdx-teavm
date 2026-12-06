@@ -27,6 +27,8 @@ jobs:
           - {platform: macos, runner: macos-15, name: TeaVM C macOS}
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+      LP_NUM_THREADS: '2'
       ALSOFT_DRIVERS: 'null'
       NATIVE_DIST: examples/suite/build/dist/glfw/local
     steps:

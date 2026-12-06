@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import time
+import zlib
 from pathlib import Path
 
 from runtime_catalog import PLATFORMS, ROOT, case_ids
@@ -25,15 +26,20 @@ def run(*args, **kwargs):
     return subprocess.run(args, check=True, timeout=TIMEOUT, **kwargs)
 
 
+def exit_code(code):
+    return f"0x{code & 0xFFFFFFFF:08X}" if sys.platform == "win32" else str(code)
+
+
 def fetch_result(file, process=None):
     deadline = time.monotonic() + TIMEOUT
     while time.monotonic() < deadline:
+        code = process.poll() if process is not None else None
         if file.is_file():
             text = file.read_text(encoding="utf-8").strip()
             if text.startswith(("PASS ", "FAIL ")):
                 return text
-        if process is not None and process.poll() is not None:
-            raise RuntimeError(f"process exited ({process.returncode}) before writing a result")
+        if code is not None:
+            raise RuntimeError(f"process exited ({exit_code(code)}) before writing a result")
         time.sleep(0.15)
     raise TimeoutError("no result from the example within 120 seconds")
 
@@ -74,7 +80,11 @@ def desktop_case(platform, case, dest):
             subprocess.Popen(command, cwd=cwd, stdout=log, stderr=subprocess.STDOUT) as proc,
         ):
             try:
-                return fetch_result(source / "result.txt", proc)
+                result = fetch_result(source / "result.txt", proc)
+                code = proc.wait(timeout=15)
+                if code:
+                    raise RuntimeError(f"process reported {result} then exited with {exit_code(code)}")
+                return result
             finally:
                 if proc.poll() is None:
                     proc.terminate()
@@ -85,15 +95,33 @@ def desktop_case(platform, case, dest):
             (source / name).unlink(missing_ok=True)
 
 
+def android_command(*args, **kwargs):
+    return run("adb", "exec-out", "run-as", APP, *args, **kwargs)
+
+
+def pull_android_file(path, dest):
+    for attempt in range(3):
+        try:
+            size = int(android_command("wc", "-c", path, capture_output=True).stdout.split()[0])
+            if dest.name == "frames.rgba":
+                data = gzip.decompress(android_command("gzip", "-c", path, capture_output=True).stdout)
+            else:
+                data = android_command("cat", path, capture_output=True).stdout
+            if len(data) != size:
+                raise OSError(f"expected {size} bytes, received {len(data)}")
+            dest.write_bytes(data)
+            return
+        except (OSError, EOFError, ValueError, IndexError, zlib.error, subprocess.SubprocessError) as error:
+            if attempt == 2:
+                raise OSError(f"ADB transfer of {path} failed: {error}") from error
+            time.sleep(2**attempt)
+
+
 def android_case(case, dest):
     folder = "files/suite-proof/"
-
-    def as_app(*args, **kwargs):
-        return run("adb", "exec-out", "run-as", APP, *args, **kwargs)
-
     run("adb", "shell", "am", "force-stop", APP)
-    as_app("mkdir", "-p", folder)
-    as_app("rm", "-f", *(folder + name for name in FILES[1:]))
+    android_command("mkdir", "-p", folder)
+    android_command("rm", "-f", *(folder + name for name in FILES[1:]))
     run(
         "adb",
         "shell",
@@ -136,21 +164,15 @@ def android_case(case, dest):
             time.sleep(0.5)
         else:
             raise TimeoutError("no result from the Android app within 120 seconds")
-        for name in FILES[1:]:
-            if subprocess.run(
-                ["adb", "shell", "run-as", APP, "test", "-f", folder + name], check=False, timeout=15
-            ).returncode:
+        for name in ("frames.rgba", "fps.log"):
+            if (
+                status.startswith("FAIL ")
+                and subprocess.run(
+                    ["adb", "shell", "run-as", APP, "test", "-f", folder + name], check=False, timeout=15
+                ).returncode
+            ):
                 continue
-            size = int(
-                run("adb", "shell", "run-as", APP, "wc", "-c", folder + name, capture_output=True).stdout.split()[0]
-            )
-            for attempt in range(3):
-                with (dest / name).open("wb") as output:
-                    as_app("cat", folder + name, stdout=output)
-                if (dest / name).stat().st_size == size:
-                    break
-                if attempt == 2:
-                    raise OSError(f"incomplete ADB transfer of {name}, expected {size} bytes")
+            pull_android_file(folder + name, dest / name)
         return status
     finally:
         with (dest / "app.log").open("wb") as log:
