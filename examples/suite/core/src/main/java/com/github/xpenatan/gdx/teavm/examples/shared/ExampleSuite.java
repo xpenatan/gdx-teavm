@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 public final class ExampleSuite extends ApplicationAdapter {
     public interface Result {
         void finish(String id, boolean passed, String detail);
+        default boolean afterFrame(boolean ready) { return ready; }
     }
 
     private final ExampleCase[] cases;
@@ -20,6 +21,7 @@ public final class ExampleSuite extends ApplicationAdapter {
     private ApplicationListener active;
     private ExampleCase selected;
     private boolean finished;
+    private boolean ready;
     private int frames;
     private int logLevel;
     private String vertexPrefix, fragmentPrefix;
@@ -71,6 +73,7 @@ public final class ExampleSuite extends ApplicationAdapter {
         if(active != null || finished) return;
         selected = entry;
         frames = 0;
+        ready = false;
         Gdx.input.setInputProcessor(null);
         Gdx.app.log("Examples", "Starting " + entry.id);
         try {
@@ -107,7 +110,8 @@ public final class ExampleSuite extends ApplicationAdapter {
         }
         active.render();
         if(result == null) return;
-        if(++frames < 5 || (active instanceof ExampleCheck && !((ExampleCheck)active).checkComplete())) {
+        if(!ready && ++frames >= 5) ready = !(active instanceof ExampleCheck) || ((ExampleCheck)active).checkComplete();
+        if(!result.afterFrame(ready)) {
             Gdx.graphics.requestRendering();
             return;
         }

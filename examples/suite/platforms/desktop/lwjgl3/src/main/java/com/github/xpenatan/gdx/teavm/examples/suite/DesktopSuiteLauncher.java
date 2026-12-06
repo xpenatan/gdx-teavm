@@ -4,7 +4,7 @@ import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
-import com.github.xpenatan.gdx.teavm.examples.shared.ExampleSuite;
+import com.github.xpenatan.gdx.teavm.examples.shared.ExampleProof;
 
 public final class DesktopSuiteLauncher {
 
@@ -29,7 +29,7 @@ public final class DesktopSuiteLauncher {
         String id = check ? args[1] : args.length == 1 && !args[0].startsWith("--") ? args[0] : null;
         config.setInitialVisible(!check);
         String[] outcome = new String[1];
-        ApplicationListener listener = new ExampleSuite(GeneratedExamples.cases(), id, check ? (caseId, passed, detail) -> {
+        ApplicationListener listener = ExampleProof.launch(GeneratedExamples.cases(), id, check ? (caseId, passed, detail) -> {
             outcome[0] = "GDX-EXAMPLE " + (passed ? "PASS " : "FAIL ") + caseId + (passed ? "" : " " + detail);
             Gdx.app.exit();
         } : null);

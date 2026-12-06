@@ -80,8 +80,11 @@ final class TeaVMViewController: UIViewController, GLKViewDelegate {
         let workingDirectory = Bundle.main.resourcePath.map { "\($0)/assets" }
             ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.path
             ?? NSHomeDirectory()
+        let storage = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.path ?? NSHomeDirectory()
         workingDirectory.withCString { path in
-            _ = gdx_teavm_ios_start(path)
+            storage.withCString { documents in
+                _ = gdx_teavm_ios_start_with_storage(path, documents)
+            }
         }
         statusLabel.text = "TeaVM running"
     }

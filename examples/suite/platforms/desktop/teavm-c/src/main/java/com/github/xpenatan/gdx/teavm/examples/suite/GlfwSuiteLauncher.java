@@ -3,7 +3,7 @@ package com.github.xpenatan.gdx.teavm.examples.suite;
 import com.badlogic.gdx.Gdx;
 import com.github.xpenatan.gdx.teavm.backends.glfw.GLFWApplication;
 import com.github.xpenatan.gdx.teavm.backends.glfw.GLFWApplicationConfiguration;
-import com.github.xpenatan.gdx.teavm.examples.shared.ExampleSuite;
+import com.github.xpenatan.gdx.teavm.examples.shared.ExampleProof;
 
 public final class GlfwSuiteLauncher {
     public static void main(String[] args) {
@@ -16,7 +16,7 @@ public final class GlfwSuiteLauncher {
         config.setOpenGLEmulation(GLFWApplicationConfiguration.GLEmulation.GL30, 3, 3);
         config.setGraphicsFactory(GlfwSuiteShaders::createGraphics, GLFWApplicationConfiguration.ClientApi.OPENGL);
         String[] outcome = new String[1];
-        ExampleSuite suite = new ExampleSuite(GeneratedExamples.cases(), id, check ? (caseId, passed, detail) -> {
+        var suite = ExampleProof.launch(GeneratedExamples.cases(), id, check ? (caseId, passed, detail) -> {
             outcome[0] = "GDX-EXAMPLE " + (passed ? "PASS " : "FAIL ") + caseId + (passed ? "" : " " + detail);
             Gdx.app.exit();
         } : null);

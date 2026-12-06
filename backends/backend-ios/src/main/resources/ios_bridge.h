@@ -7,6 +7,7 @@ extern "C" {
 #endif
 
 int32_t gdx_teavm_ios_start(const char* workingDirectory);
+int32_t gdx_teavm_ios_start_with_storage(const char* workingDirectory, const char* storageDirectory);
 void gdx_teavm_ios_set_viewport(int32_t width, int32_t height);
 int32_t gdx_teavm_ios_gl_error(void);
 void gdx_teavm_ios_get_viewport(int32_t* viewport);

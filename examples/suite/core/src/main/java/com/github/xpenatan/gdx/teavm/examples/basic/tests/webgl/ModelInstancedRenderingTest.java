@@ -33,6 +33,7 @@ import com.badlogic.gdx.utils.BufferUtils;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.TimeUtils;
+import com.github.xpenatan.gdx.teavm.examples.shared.ExampleProof;
 
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
@@ -119,10 +120,12 @@ public class ModelInstancedRenderingTest extends ApplicationAdapter {
                 "3D Cubes: " + instanceCount + "  Matrix4 Updated: " + instancesUpdated
                         + "  Matrix4 Skipped: " + (instanceCount - instancesUpdated),
                 10, 80);
-        font.draw(spriteBatch,
-                "Update Time: " + TimeUtils.nanosToMillis(updateTime) + "ms  Render Time: "
-                        + TimeUtils.nanosToMillis(renderTime) + "ms",
-                10, 120);
+        if(!ExampleProof.isCapturing()) {
+            font.draw(spriteBatch,
+                    "Update Time: " + TimeUtils.nanosToMillis(updateTime) + "ms  Render Time: "
+                            + TimeUtils.nanosToMillis(renderTime) + "ms",
+                    10, 120);
+        }
         font.draw(spriteBatch,
                 "FPS: " + Gdx.graphics.getFramesPerSecond() + "  Draw Calls: " + profiler.getDrawCalls()
                         + "  Vert Count: " + (long)profiler.getVertexCount().latest
@@ -329,7 +332,7 @@ public class ModelInstancedRenderingTest extends ApplicationAdapter {
         font.getData().setScale(2f);
 
         int instanceCountSide;
-        if(Gdx.app.getType() == Application.ApplicationType.Desktop) {
+        if(Gdx.app.getType() == Application.ApplicationType.Desktop && !ExampleProof.isCapturing()) {
             instanceCountSide = DESKTOP_INSTANCE_COUNT_SIDE;
             cullingDistance = camera.far * 0.25f;
         }

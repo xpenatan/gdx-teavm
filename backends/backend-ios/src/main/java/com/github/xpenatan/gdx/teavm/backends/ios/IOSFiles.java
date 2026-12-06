@@ -7,11 +7,18 @@ import java.io.File;
 public final class IOSFiles implements Files {
     static public final String externalPath = System.getProperty("user.home") + File.separator;
     static public String localPath = normalizePath(new File("").getAbsolutePath());
+    static String assetsPath = localPath;
 
     public static void setLocalPath(String path) {
         if(path != null && !path.isEmpty()) {
+            assetsPath = normalizePath(path);
             localPath = normalizePath(path);
         }
+    }
+
+    public static void setPaths(String assets, String storage) {
+        setLocalPath(assets);
+        if(storage != null && !storage.isEmpty()) localPath = normalizePath(storage);
     }
 
     private static String normalizePath(String path) {

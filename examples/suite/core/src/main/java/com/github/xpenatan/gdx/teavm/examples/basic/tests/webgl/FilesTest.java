@@ -21,6 +21,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.StreamUtils;
 import com.github.xpenatan.gdx.teavm.examples.shared.ExampleCheck;
+import com.github.xpenatan.gdx.teavm.examples.shared.ExampleProof;
 
 public class FilesTest implements ApplicationListener, ExampleCheck {
     private String scratch;
@@ -55,6 +56,12 @@ public class FilesTest implements ApplicationListener, ExampleCheck {
         try {
             if(external) Gdx.files.external(scratch).mkdirs();
             checkFiles();
+            if(ExampleProof.isCapturing()) {
+                Gdx.app.log("FilesTest", message);
+                message = message.replace("External storage path: " + Gdx.files.getExternalStoragePath(), "External storage")
+                    .replace("Local storage path: " + Gdx.files.getLocalStoragePath(), "Local storage")
+                    .replace(scratch.substring(0, scratch.length() - 1), "test-directory");
+            }
         } finally {
             Gdx.files.local(scratch).deleteDirectory();
             if(external) Gdx.files.external(scratch).deleteDirectory();

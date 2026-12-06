@@ -64,6 +64,10 @@ static void gdx_teavm_ios_init_debug_triangle(void) {
 }
 
 int32_t gdx_teavm_ios_start(const char* workingDirectory) {
+    return gdx_teavm_ios_start_with_storage(workingDirectory, NULL);
+}
+
+int32_t gdx_teavm_ios_start_with_storage(const char* workingDirectory, const char* storageDirectory) {
 #if !defined(_WIN32)
     if(workingDirectory != NULL && workingDirectory[0] != '\0') {
         chdir(workingDirectory);
@@ -71,8 +75,9 @@ int32_t gdx_teavm_ios_start(const char* workingDirectory) {
 #else
     (void) workingDirectory;
 #endif
-    char* argv[] = { "gdx-teavm-ios", (char*) workingDirectory };
+    char* argv[] = { "gdx-teavm-ios", (char*) workingDirectory, (char*) storageDirectory, NULL };
     int argc = workingDirectory != NULL && workingDirectory[0] != '\0' ? 2 : 1;
+    if(argc == 2 && storageDirectory != NULL) argc++;
     return (int32_t)gdx_teavm_ios_teavm_main(argc, argv);
 }
 

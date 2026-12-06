@@ -51,7 +51,7 @@ public final class IOSFileHandle extends FileHandle {
     @Override
     public File file() {
         if(type == FileType.Internal || type == FileType.Classpath) {
-            return new File(IOSFiles.localPath, file.getPath());
+            return new File(IOSFiles.assetsPath, file.getPath());
         }
         if(type == FileType.External) {
             return new File(IOSFiles.externalPath, file.getPath());

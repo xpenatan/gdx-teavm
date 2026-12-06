@@ -60,7 +60,11 @@ Use `"coverage": "check"` for a listener that implements `ExampleCheck`, or `"co
 
 ## CI runtime proofs
 
-The `Runtime Examples` workflow measures TeaVM C on Linux, macOS and Windows with GLFW, on the Android emulator, and on the iOS Simulator. Each run publishes a `runtime-examples-proof` artifact with a raw `fps.log` for each platform and example. Its `fps-summary.md` table reports the sample count and the average, minimum, maximum and latest FPS from libGDX `FPSLogger`.
+The `Runtime Examples` workflow builds the first-party suite once per platform and starts each supported case from `suite/catalog.json` in a fresh process. It runs a desktop JVM reference and TeaVM C on Linux, macOS and Windows (GLFW), the Android emulator and the iOS Simulator.
+
+Download `runtime-examples-proof` and open `index.html` to see each example alongside its JVM reference. Each successful capture includes a screenshot, a two-second H.264 video, the application log and measured FPS. The FPS table is also published in the GitHub job summary. Missing cases, incomplete or undecodable videos, failed suite checks and visual mismatches fail the workflow.
+
+All runtimes render the same 640 × 360 view with the same random seed and fixed simulation step. After the suite check is ready, the recorder captures every fourth frame at eight frames per second. The comparison checks all 16 original frames before video compression. It averages 4 × 4 pixel blocks to tolerate rasterizer rounding, checks both the whole frame and local tiles, and saves a difference image for a mismatch. FPS comes from the real backend counter after capture. Physical controller input and audible playback remain hands-on checks.
 
 ## Other launchers and build styles
 
