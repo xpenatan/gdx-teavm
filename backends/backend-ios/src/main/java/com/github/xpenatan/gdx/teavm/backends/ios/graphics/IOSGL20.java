@@ -349,19 +349,7 @@ public class IOSGL20 implements GL20 {
         IOSOpenGLES.glStencilOp(fail, zfail, zpass);
     }
     public void glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, Buffer pixels) {
-        if (pixels instanceof ByteBuffer || pixels == null)
-            IOSOpenGLES.glTexImage2D(target, level, internalformat, width, height, border, format, type, (ByteBuffer)pixels);
-        else if (pixels instanceof ShortBuffer)
-            IOSOpenGLES.glTexImage2D(target, level, internalformat, width, height, border, format, type, (ShortBuffer)pixels);
-        else if (pixels instanceof IntBuffer)
-            IOSOpenGLES.glTexImage2D(target, level, internalformat, width, height, border, format, type, (IntBuffer)pixels);
-        else if (pixels instanceof FloatBuffer)
-            IOSOpenGLES.glTexImage2D(target, level, internalformat, width, height, border, format, type, (FloatBuffer)pixels);
-        else if (pixels instanceof DoubleBuffer)
-            IOSOpenGLES.glTexImage2D(target, level, internalformat, width, height, border, format, type, (DoubleBuffer)pixels);
-        else
-            throw new GdxRuntimeException("Can't use " + pixels.getClass().getName()
-                    + " with this method. Use ByteBuffer, ShortBuffer, IntBuffer, FloatBuffer or DoubleBuffer instead");
+        IOSOpenGLES.uploadTextureImage(target, level, internalformat, width, height, border, format, type, BufferAddressUtils.of(pixels));
     }
     public void glTexParameterf(int target, int pname, float param) {
         IOSOpenGLES.glTexParameterf(target, pname, param);

@@ -3011,7 +3011,11 @@ public class IOSOpenGLES extends GLES30 {
     @Import(name = "glGenBuffers")
     public static native void glGenBuffers(int n, Address buffers);
 
-    @Import(name = "glGenerateMipmap")
+    @Import(name = "gdx_teavm_ios_glTexImage2D")
+    static native void uploadTextureImage(int target, int level, int internalFormat, int width, int height,
+                                          int border, int format, int type, Address pixels);
+
+    @Import(name = "gdx_teavm_ios_glGenerateMipmap")
     public static native void glGenerateMipmap(int target);
 
     @Import(name = "glGenFramebuffers")

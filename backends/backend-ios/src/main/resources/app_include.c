@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <TargetConditionals.h>
 #include <OpenGLES/ES3/gl.h>
 
 int32_t gdx_teavm_ios_controller_count(void);
@@ -29,6 +30,22 @@ static int teavm_ios_sigwaitinfo(const sigset_t* signals, siginfo_t* info) {
 }
 
 #define sigwaitinfo teavm_ios_sigwaitinfo
+
+static void gdx_teavm_ios_glTexImage2D(GLenum target, GLint level, GLint internalFormat,
+        GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const void* pixels) {
+    glTexImage2D(target, level, internalFormat, width, height, border, format, type, pixels);
+#if TARGET_OS_SIMULATOR && __has_include(<MetalANGLEKit/MGLContext.h>)
+    // MetalANGLE stages simulator uploads. Finish the copy before redefining another mip or face.
+    if (pixels != NULL) glFinish();
+#endif
+}
+
+static void gdx_teavm_ios_glGenerateMipmap(GLenum target) {
+    glGenerateMipmap(target);
+#if TARGET_OS_SIMULATOR && __has_include(<MetalANGLEKit/MGLContext.h>)
+    glFinish();
+#endif
+}
 
 static void gdx_teavm_ios_glShaderSource(GLuint shader, GLsizei length, const int32_t* sourceData) {
     if(sourceData == NULL || length < 0) {
