@@ -1,6 +1,6 @@
-in vec3 a_position;
-in vec2 a_texCoords0;
-in mat4 i_worldTrans;
+layout(location = 0) in vec3 a_position;
+layout(location = 1) in vec2 a_texCoords0;
+layout(location = 2) in mat4 i_worldTrans;
 
 uniform mat4 u_projViewTrans;
 out vec2 v_texCoords;

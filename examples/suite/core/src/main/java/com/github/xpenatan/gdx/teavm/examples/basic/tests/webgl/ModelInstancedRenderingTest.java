@@ -23,6 +23,7 @@ import com.badlogic.gdx.graphics.g3d.shaders.BaseShader;
 import com.badlogic.gdx.graphics.g3d.utils.FirstPersonCameraController;
 import com.badlogic.gdx.graphics.g3d.utils.RenderContext;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.badlogic.gdx.graphics.profiling.GLErrorListener;
 import com.badlogic.gdx.graphics.profiling.GLProfiler;
 import com.badlogic.gdx.math.Frustum;
 import com.badlogic.gdx.math.MathUtils;
@@ -36,6 +37,7 @@ import com.badlogic.gdx.utils.TimeUtils;
 import com.github.xpenatan.gdx.teavm.examples.shared.ExampleProof;
 
 import java.nio.Buffer;
+import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 
 /**
@@ -75,6 +77,7 @@ public class ModelInstancedRenderingTest extends ApplicationAdapter {
     private float cullingDistance;
     private boolean rotate = true;
     private boolean showStats = true;
+    private boolean checkGeometry;
 
     @Override
     public void create() {
@@ -91,7 +94,7 @@ public class ModelInstancedRenderingTest extends ApplicationAdapter {
         float delta = Gdx.graphics.getDeltaTime();
         profiler.reset();
         controller.update();
-        ScreenUtils.clear(Color.BLACK, true);
+        ScreenUtils.clear(checkGeometry ? Color.CLEAR : Color.BLACK, true);
         checkUserInput();
 
         long startTime = TimeUtils.nanoTime();
@@ -105,11 +108,30 @@ public class ModelInstancedRenderingTest extends ApplicationAdapter {
         modelBatch.end();
         renderTime = TimeUtils.timeSinceNanos(startTime);
 
+        if (checkGeometry) {
+            verifyCubeDraw();
+            checkGeometry = false;
+        }
         if(showStats) {
             spriteBatch.begin();
             drawStats();
             spriteBatch.end();
         }
+    }
+
+    private void verifyCubeDraw() {
+        // Sample before the HUD so text alone cannot make a failed draw pass.
+        int width = Gdx.graphics.getBackBufferWidth();
+        ByteBuffer row = BufferUtils.newByteBuffer(width * 4);
+        Gdx.gl.glReadPixels(0, Gdx.graphics.getBackBufferHeight() / 2, width, 1, GL20.GL_RGBA, GL20.GL_UNSIGNED_BYTE, row);
+        boolean covered = false;
+        for (int i = 0; i < row.capacity(); i += 4) {
+            if (row.get(i) != 0 || row.get(i + 1) != 0 || row.get(i + 2) != 0) return;
+            covered |= row.get(i + 3) != 0;
+        }
+        String reason = covered ? "only black texture samples" : "no fragments";
+        throw new GdxRuntimeException("Instanced draw produced " + reason + " on " + Gdx.graphics.getGLVersion().getRendererString()
+                + " (" + instanceCount + " instances)");
     }
 
     private void drawStats() {
@@ -282,6 +304,10 @@ public class ModelInstancedRenderingTest extends ApplicationAdapter {
                 if(!program.isCompiled()) {
                     throw new GdxRuntimeException("Shader compile error: " + program.getLog());
                 }
+                if (program.getAttributeLocation("a_position") != 0 || program.getAttributeLocation("a_texCoords0") != 1
+                        || program.getAttributeLocation("i_worldTrans") != 2) {
+                    throw new GdxRuntimeException("Missing instanced shader inputs on " + Gdx.graphics.getGLVersion().getRendererString());
+                }
                 init(program, renderable);
             }
 
@@ -358,6 +384,8 @@ public class ModelInstancedRenderingTest extends ApplicationAdapter {
         Gdx.input.setInputProcessor(controller);
 
         profiler = new GLProfiler(Gdx.graphics);
+        checkGeometry = ExampleProof.isCapturing();
+        if (checkGeometry) profiler.setListener(GLErrorListener.THROWING_LISTENER);
         profiler.enable();
     }
 
