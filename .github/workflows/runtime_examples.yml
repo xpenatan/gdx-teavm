@@ -43,7 +43,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgl1-mesa-dev libwayland-dev libxkbcommon-dev libopenal1 pkg-config xorg-dev xvfb xauth
+          sudo apt-get install -y clang libgl1-mesa-dev libwayland-dev libxkbcommon-dev libopenal1 pkg-config xorg-dev xvfb xauth
+          echo "CC=clang" >> "$GITHUB_ENV"
+          echo "CXX=clang++" >> "$GITHUB_ENV"
       - name: Build the complete JVM suite
         if: matrix.platform == 'jvm'
         run: ./gradlew :examples:suite:platforms:desktop:lwjgl3:installDist :examples:suite:platforms:desktop:lwjgl3:stageDesktopAssets
@@ -94,7 +96,8 @@ jobs:
           $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
           $dumpbin = & $vswhere -latest -products * -find 'VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe' | Select-Object -First 1
           $deps = & $dumpbin /DEPENDENTS "$bin/app_debug.exe"
-          if ($LASTEXITCODE -ne 0 -or ($deps -join ' ') -match '(?i)(glfw|glew).*\.dll') { throw "Unexpected native dependencies: $deps" }
+          if ($LASTEXITCODE -ne 0) { throw "dumpbin could not inspect $bin/app_debug.exe" }
+          if ($deps -match '^\s*(?:lib)?(?:glfw|glew)\S*\.dll\s*$') { throw "Unexpected native dependencies: $deps" }
           $mesa = Join-Path $env:MESA_ROOT 'mingw64/bin'
           Copy-Item "$mesa/opengl32.dll","$mesa/libgallium_wgl.dll" -Destination $bin
           $mesa | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
@@ -124,6 +127,9 @@ jobs:
     name: TeaVM C Android suite
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      DISPLAY: ':99'
+      LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -142,7 +148,17 @@ jobs:
         run: |
           sdkmanager "platforms;android-36" "ndk;27.0.12077973" "cmake;3.22.1"
           chmod +x ./gradlew
-          ./gradlew :examples:suite:platforms:android:assembleDebug
+          ./gradlew --no-daemon :examples:suite:platforms:android:assembleDebug
+      - name: Start the Mesa OpenGL display for the emulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri mesa-utils
+          Xvfb "$DISPLAY" -screen 0 1280x720x24 +extension GLX -noreset > "$RUNNER_TEMP/xvfb.log" 2>&1 &
+          for attempt in {1..10}; do
+            if glxinfo -B; then exit 0; fi
+            sleep 1
+          done
+          exit 1
       - name: Capture every supported case in the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -151,7 +167,8 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-snapshot -no-window -no-audio -gpu swiftshader_indirect -no-boot-anim
+          ram-size: 3072M
+          emulator-options: -no-snapshot -no-window -no-audio -gpu host -feature -Vulkan -no-boot-anim
           script: python3 .github/scripts/runtime-proof.py android runtime-proof --app examples/suite/platforms/android/build/local/outputs/apk/debug/android-x86_64-debug.apk
       - uses: actions/upload-artifact@v7
         if: always()
@@ -180,7 +197,7 @@ jobs:
           chmod +x ./gradlew
           ./gradlew :examples:suite:platforms:ios:gdx_teavm_ios_build_simulator
       - name: Capture every supported case on the simulator
-        run: python3 .github/scripts/runtime-proof.py ios runtime-proof --app examples/suite/platforms/ios/build/local/xcode-derived/ios/Build/Products/Debug-iphonesimulator/GdxTeaVMIOSSpike.app
+        run: python3 .github/scripts/runtime-proof.py ios runtime-proof --ios-model "iPhone 16e" --app examples/suite/platforms/ios/build/local/xcode-derived/ios/Build/Products/Debug-iphonesimulator/GdxTeaVMIOSSpike.app
       - uses: actions/upload-artifact@v7
         if: always()
         with:

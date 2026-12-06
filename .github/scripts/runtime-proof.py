@@ -172,7 +172,7 @@ def android_case(case, dest):
                     break
 
 
-def ios_device(app):
+def ios_device(app, model):
     devices = json.loads(run("xcrun", "simctl", "list", "devices", "available", "-j", capture_output=True).stdout)[
         "devices"
     ]
@@ -181,11 +181,15 @@ def ios_device(app):
         for runtime, entries in devices.items()
         if "iOS-" in runtime
         for device in entries
-        if device["isAvailable"] and "iPhone" in device["name"]
+        if device["isAvailable"] and "iPhone" in device["name"] and (not model or device["name"] == model)
     ]
-    device = max(choices)[2]
+    if not choices:
+        raise RuntimeError(f"No available iOS simulator matching {model or 'iPhone'}")
+    _, name, device = max(choices)
+    print(f"Booting {name} ({device})", flush=True)
     subprocess.run(["xcrun", "simctl", "bootstatus", device, "-b"], check=True, timeout=240)
-    run("xcrun", "simctl", "install", device, str(app))
+    run("open", "-a", "Simulator", "--args", "-CurrentDeviceUDID", device)
+    subprocess.run(["xcrun", "simctl", "install", device, str(app.resolve())], check=True, timeout=300)
     data = run(
         "xcrun", "simctl", "get_app_container", device, BUNDLE, "data", capture_output=True, text=True
     ).stdout.strip()
@@ -220,13 +224,14 @@ def main():
     parser.add_argument("platform", choices=[*PLATFORMS, "jvm"])
     parser.add_argument("output", type=Path)
     parser.add_argument("--app", type=Path, help="built APK or simulator .app")
+    parser.add_argument("--ios-model", help="installed iPhone Simulator model")
     parser.add_argument("--case", choices=case_ids("jvm"), help="run one catalog case locally")
     args = parser.parse_args()
     platform = args.platform
     if platform == "android":
         run("adb", "install", "-r", str(args.app))
     elif platform == "ios":
-        device, source = ios_device(args.app)
+        device, source = ios_device(args.app, args.ios_model)
     cases = [args.case] if args.case else case_ids(platform)
     failures = 0
     for case in cases:
