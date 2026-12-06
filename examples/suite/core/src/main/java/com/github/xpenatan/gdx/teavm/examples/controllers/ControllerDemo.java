@@ -15,6 +15,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.github.xpenatan.gdx.teavm.examples.shared.ExampleFpsLogger;
+import com.github.xpenatan.gdx.teavm.examples.shared.ExampleProof;
 
 public class ControllerDemo implements ApplicationListener, ControllerListener {
 
@@ -29,6 +30,7 @@ public class ControllerDemo implements ApplicationListener, ControllerListener {
     private static final float BASE_TEXT_LINE_HEIGHT = 28f;
     private static final float BASE_CENTER_DOT_RADIUS = 7f;
 
+    private ControllerReplay replay;
     private ShapeRenderer shapes;
     private SpriteBatch batch;
     private BitmapFont font;
@@ -52,7 +54,13 @@ public class ControllerDemo implements ApplicationListener, ControllerListener {
         batch = new SpriteBatch();
         font = new BitmapFont(Gdx.files.internal("controllers/lsans-15.fnt"), false);
         updateUiScale();
-        Controllers.addListener(this);
+        if (ExampleProof.isCapturing()) {
+            ControllerReplay.checkConnectedDevices();
+            replay = new ControllerReplay();
+            replay.addListener(this);
+        } else {
+            Controllers.addListener(this);
+        }
         refreshControllerSummary();
     }
 
@@ -67,6 +75,7 @@ public class ControllerDemo implements ApplicationListener, ControllerListener {
 
     @Override
     public void render() {
+        if (replay != null) replay.advance();
         updateControllerState();
         updateMarker();
 
@@ -100,12 +109,12 @@ public class ControllerDemo implements ApplicationListener, ControllerListener {
     }
 
     private void updateControllerState() {
-        Array<Controller> controllers = Controllers.getControllers();
+        Array<Controller> controllers = controllers();
         if(controllers.size != lastControllerCount) {
             refreshControllerSummary(controllers);
         }
 
-        Controller controller = Controllers.getCurrent();
+        Controller controller = replay == null ? Controllers.getCurrent() : null;
         if(controller == null && controllers.size > 0) {
             controller = controllers.first();
         }
@@ -157,8 +166,12 @@ public class ControllerDemo implements ApplicationListener, ControllerListener {
         return Math.abs(value) < DEAD_ZONE ? 0f : value;
     }
 
+    private Array<Controller> controllers() {
+        return replay == null ? Controllers.getControllers() : replay.devices;
+    }
+
     private void refreshControllerSummary() {
-        refreshControllerSummary(Controllers.getControllers());
+        refreshControllerSummary(controllers());
     }
 
     private void refreshControllerSummary(Array<Controller> controllers) {
@@ -246,7 +259,8 @@ public class ControllerDemo implements ApplicationListener, ControllerListener {
 
     @Override
     public void dispose() {
-        Controllers.removeListener(this);
+        if (replay == null) Controllers.removeListener(this);
+        else replay.removeListener(this);
         font.dispose();
         batch.dispose();
         shapes.dispose();
