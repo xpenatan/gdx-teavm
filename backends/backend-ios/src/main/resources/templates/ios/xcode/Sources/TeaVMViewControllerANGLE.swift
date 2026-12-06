@@ -14,7 +14,7 @@ final class TeaVMViewController: UIViewController, MGLKViewDelegate {
     private var availablePointers: [Int32] = Array(0..<20).map(Int32.init)
 
     override func loadView() {
-        let context = MGLContext(api: MGLRenderingAPI(rawValue: 2))
+        let context = gdx_teavm_ios_angle_context()
         glContext = context
         MGLContext.setCurrent(context)
 

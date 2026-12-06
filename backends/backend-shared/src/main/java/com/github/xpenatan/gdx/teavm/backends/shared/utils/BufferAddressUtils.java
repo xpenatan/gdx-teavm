@@ -8,8 +8,6 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.nio.LongBuffer;
 import java.nio.ShortBuffer;
-import org.teavm.classlib.java.nio.TBuffer;
-import org.teavm.classlib.java.nio.TNativeBufferUtil;
 import org.teavm.interop.Address;
 
 public final class BufferAddressUtils {
@@ -154,7 +152,7 @@ public final class BufferAddressUtils {
     }
 
     private static Address nativeAddress(Buffer buffer, int elementSize) {
-        Address address = TNativeBufferUtil.getAddress((TBuffer)(Object)buffer);
+        Address address = NativeBufferAccess.base(buffer);
         return address.add(buffer.position() * elementSize);
     }
 }

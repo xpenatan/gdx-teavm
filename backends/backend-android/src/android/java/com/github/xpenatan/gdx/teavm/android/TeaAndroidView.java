@@ -1,5 +1,6 @@
 package com.github.xpenatan.gdx.teavm.android;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.hardware.input.InputManager;
 import android.opengl.GLSurfaceView;
@@ -45,7 +46,9 @@ public class TeaAndroidView extends GLSurfaceView implements GLSurfaceView.Rende
     }
 
     private void initialize() {
-        setEGLContextClientVersion(2);
+        ActivityManager manager = (ActivityManager)getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        boolean supportsES3 = manager != null && manager.getDeviceConfigurationInfo().reqGlEsVersion >= 0x30000;
+        setEGLContextClientVersion(supportsES3 ? 3 : 2);
         setRenderer(this);
         setFocusable(true);
         setFocusableInTouchMode(true);

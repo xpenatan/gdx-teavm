@@ -11,8 +11,10 @@ import com.badlogic.gdx.graphics.GL32;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.glutils.GLVersion;
 import com.github.xpenatan.gdx.teavm.backends.android.graphics.AndroidGL20;
+import com.github.xpenatan.gdx.teavm.backends.shared.graphics.MobileGL30;
 
 public class AndroidGraphics extends AbstractGraphics {
+    private final boolean useGL30;
     private final BufferFormat bufferFormat;
     private GLVersion glVersion = new GLVersion(Application.ApplicationType.Android, "OpenGL ES 2.0", "", "");
     private boolean glInitialized;
@@ -33,6 +35,7 @@ public class AndroidGraphics extends AbstractGraphics {
     private GL32 gl32;
 
     public AndroidGraphics(AndroidApplicationConfiguration config) {
+        useGL30 = config.useGL30;
         bufferFormat = new BufferFormat(config.r, config.g, config.b, config.a, config.depth, config.stencil,
                 config.numSamples, config.coverageSampling);
         continuousRendering = config.continuousRendering;
@@ -54,6 +57,12 @@ public class AndroidGraphics extends AbstractGraphics {
         String vendorString = safeGLString(GL20.GL_VENDOR);
         String rendererString = safeGLString(GL20.GL_RENDERER);
         glVersion = new GLVersion(Application.ApplicationType.Android, versionString, vendorString, rendererString);
+        if (useGL30 && glVersion.isVersionEqualToOrHigher(3, 0)) {
+            setGL30(new AndroidGL30());
+        }
+    }
+
+    private static final class AndroidGL30 extends AndroidGL20 implements MobileGL30 {
     }
 
     private String safeGLString(int name) {
@@ -124,11 +133,8 @@ public class AndroidGraphics extends AbstractGraphics {
     @Override
     public void setGL30(GL30 gl30) {
         this.gl30 = gl30;
-        if(gl30 != null) {
-            Gdx.gl = gl30;
-            Gdx.gl20 = gl30;
-            Gdx.gl30 = gl30;
-        }
+        Gdx.gl30 = gl30;
+        if (gl30 != null) setGL20(gl30);
     }
 
     @Override

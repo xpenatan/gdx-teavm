@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.GL32;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.github.xpenatan.gdx.teavm.backends.glfw.utils.OpenGL;
 import com.github.xpenatan.gdx.teavm.backends.shared.utils.BufferAddressUtils;
+import com.github.xpenatan.gdx.teavm.backends.shared.utils.NativeBufferAccess;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
@@ -13,8 +14,6 @@ import java.nio.IntBuffer;
 import java.nio.LongBuffer;
 import java.nio.ShortBuffer;
 import java.nio.charset.StandardCharsets;
-import org.teavm.classlib.java.nio.TBuffer;
-import org.teavm.classlib.java.nio.TNativeBufferUtil;
 import org.teavm.interop.Address;
 
 public class GLFWGL32 implements GL32 {
@@ -145,7 +144,7 @@ public class GLFWGL32 implements GL32 {
         }
 
         private static Address nativeAddress(Buffer buffer, int elementSize) {
-            Address address = TNativeBufferUtil.getAddress((TBuffer)(Object)buffer);
+            Address address = NativeBufferAccess.base(buffer);
             return address.add(buffer.position() * elementSize);
         }
     }

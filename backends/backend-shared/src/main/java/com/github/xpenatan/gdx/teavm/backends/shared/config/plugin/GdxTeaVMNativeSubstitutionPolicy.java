@@ -7,6 +7,9 @@ import org.teavm.extension.spi.substitution.SubstitutionSink;
 public class GdxTeaVMNativeSubstitutionPolicy extends SimpleSubstitutionPolicy {
     @Override
     public void contribute(SubstitutionSink sink) {
+        sink.selectClasses("com.github.xpenatan.gdx.teavm.backends.shared.utils.NativeBufferAccess"::equals)
+                .replacePackage("com.github.xpenatan.gdx.teavm.backends.shared.utils", "org.teavm.classlib.java.nio");
+
         Predicate<String> glfwControllerClasses = inPackage("com.badlogic.gdx.controllers", true);
         Predicate<String> cFreeTypeClasses = inPackage("com.badlogic.gdx.graphics.g2d.freetype", true);
         Predicate<String> nativeExtensionClasses = glfwControllerClasses.or(cFreeTypeClasses);
