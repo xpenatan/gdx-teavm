@@ -1,6 +1,7 @@
 package com.github.xpenatan.gdx.teavm.backends.ios.graphics;
 
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.github.xpenatan.gdx.teavm.backends.shared.utils.BufferAddressUtils;
 import com.github.xpenatan.gdx.teavm.backends.shared.utils.NativeBufferAccess;
@@ -349,25 +350,24 @@ public class IOSGL20 implements GL20 {
         IOSOpenGLES.glStencilOp(fail, zfail, zpass);
     }
     public void glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, Buffer pixels) {
-        IOSOpenGLES.uploadTextureImage(target, level, internalformat, width, height, border, format, type, BufferAddressUtils.of(pixels));
+        long bytes = rgbUnpackBytes(format, type, pixels);
+        IOSOpenGLES.uploadTextureImage(target, level, internalformat, width, height, border, format, type, BufferAddressUtils.of(pixels), bytes);
     }
     public void glTexParameterf(int target, int pname, float param) {
         IOSOpenGLES.glTexParameterf(target, pname, param);
     }
     public void glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type, Buffer pixels) {
-        if (pixels instanceof ByteBuffer || pixels == null)
-            IOSOpenGLES.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, (ByteBuffer)pixels);
-        else if (pixels instanceof ShortBuffer)
-            IOSOpenGLES.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, (ShortBuffer)pixels);
-        else if (pixels instanceof IntBuffer)
-            IOSOpenGLES.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, (IntBuffer)pixels);
-        else if (pixels instanceof FloatBuffer)
-            IOSOpenGLES.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, (FloatBuffer)pixels);
-        else if (pixels instanceof DoubleBuffer)
-            IOSOpenGLES.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, (DoubleBuffer)pixels);
-        else
-            throw new GdxRuntimeException("Can't use " + pixels.getClass().getName()
-                    + " with this method. Use ByteBuffer, ShortBuffer, IntBuffer, FloatBuffer or DoubleBuffer instead. Blame LWJGL");
+        long bytes = rgbUnpackBytes(format, type, pixels);
+        IOSOpenGLES.uploadTextureSubImage(target, level, xoffset, yoffset, width, height, format, type, BufferAddressUtils.of(pixels), bytes);
+    }
+
+    private long rgbUnpackBytes(int format, int type, Buffer pixels) {
+        if (format != GL_RGB || type != GL_UNSIGNED_BYTE || pixels == null || !(this instanceof GL30)) return 0;
+        long count = pixels.remaining();
+        if (pixels instanceof ByteBuffer) return count;
+        if (pixels instanceof ShortBuffer || pixels instanceof CharBuffer) return count * 2;
+        if (pixels instanceof IntBuffer || pixels instanceof FloatBuffer) return count * 4;
+        return count * 8;
     }
     public void glViewport(int x, int y, int width, int height) {
         IOSOpenGLES.glViewport(x, y, width, height);

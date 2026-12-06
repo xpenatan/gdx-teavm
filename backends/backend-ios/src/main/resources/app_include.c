@@ -31,20 +31,41 @@ static int teavm_ios_sigwaitinfo(const sigset_t* signals, siginfo_t* info) {
 
 #define sigwaitinfo teavm_ios_sigwaitinfo
 
-static void gdx_teavm_ios_glTexImage2D(GLenum target, GLint level, GLint internalFormat,
-        GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const void* pixels) {
-    glTexImage2D(target, level, internalFormat, width, height, border, format, type, pixels);
+static GLuint gdx_teavm_ios_stage_rgb(const void* pixels, int64_t bytes) {
 #if TARGET_OS_SIMULATOR && __has_include(<MetalANGLEKit/MGLContext.h>)
-    // MetalANGLE stages simulator uploads. Finish the copy before redefining another mip or face.
-    if (pixels != NULL) glFinish();
+    if (bytes > 0) {
+        GLint bound = 0;
+        glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &bound);
+        if (bound == 0) {
+            // ANGLE's client-memory RGB conversion writes each row directly to a Metal texture.
+            // The simulator requires staged writes. A pixel unpack buffer selects that path
+            // while keeping the original GL texture format and all pixel-store settings.
+            GLuint buffer = 0;
+            glGenBuffers(1, &buffer);
+            glBindBuffer(GL_PIXEL_UNPACK_BUFFER, buffer);
+            // The last RGB texel may end inside the final aligned word. Copy only client bytes.
+            GLsizeiptr aligned = (GLsizeiptr)((bytes + 7) & ~(int64_t)7);
+            glBufferData(GL_PIXEL_UNPACK_BUFFER, aligned, aligned == bytes ? pixels : NULL, GL_STREAM_DRAW);
+            if (aligned != bytes) glBufferSubData(GL_PIXEL_UNPACK_BUFFER, 0, (GLsizeiptr)bytes, pixels);
+            return buffer;
+        }
+    }
 #endif
+    return 0;
 }
 
-static void gdx_teavm_ios_glGenerateMipmap(GLenum target) {
-    glGenerateMipmap(target);
-#if TARGET_OS_SIMULATOR && __has_include(<MetalANGLEKit/MGLContext.h>)
-    glFinish();
-#endif
+static void gdx_teavm_ios_glTexImage2D(GLenum target, GLint level, GLint internalFormat,
+        GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const void* pixels, int64_t bytes) {
+    GLuint staged = gdx_teavm_ios_stage_rgb(pixels, bytes);
+    glTexImage2D(target, level, internalFormat, width, height, border, format, type, staged ? NULL : pixels);
+    if (staged) glDeleteBuffers(1, &staged);
+}
+
+static void gdx_teavm_ios_glTexSubImage2D(GLenum target, GLint level, GLint x, GLint y,
+        GLsizei width, GLsizei height, GLenum format, GLenum type, const void* pixels, int64_t bytes) {
+    GLuint staged = gdx_teavm_ios_stage_rgb(pixels, bytes);
+    glTexSubImage2D(target, level, x, y, width, height, format, type, staged ? NULL : pixels);
+    if (staged) glDeleteBuffers(1, &staged);
 }
 
 static void gdx_teavm_ios_glShaderSource(GLuint shader, GLsizei length, const int32_t* sourceData) {
