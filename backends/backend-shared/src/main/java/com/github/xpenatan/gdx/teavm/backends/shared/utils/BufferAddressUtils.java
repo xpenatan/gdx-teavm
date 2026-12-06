@@ -16,6 +16,17 @@ public final class BufferAddressUtils {
     private BufferAddressUtils() {
     }
 
+    // TeaVM passes a buffer's base address to a C import. A slice starts at the caller's position.
+    public static Buffer uploadRange(Buffer data) {
+        if(data == null || data.position() == 0) return data;
+        if(data instanceof ByteBuffer) return ((ByteBuffer)data).slice();
+        if(data instanceof FloatBuffer) return ((FloatBuffer)data).slice();
+        if(data instanceof IntBuffer) return ((IntBuffer)data).slice();
+        if(data instanceof ShortBuffer) return ((ShortBuffer)data).slice();
+        if(data instanceof DoubleBuffer) return ((DoubleBuffer)data).slice();
+        return data;
+    }
+
     public static Address of(Buffer buffer) {
         if(buffer == null) {
             return Address.fromInt(0);

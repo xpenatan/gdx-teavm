@@ -2,6 +2,7 @@ package com.github.xpenatan.gdx.teavm.backends.android.graphics;
 
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.GdxRuntimeException;
+import com.github.xpenatan.gdx.teavm.backends.shared.utils.BufferAddressUtils;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
@@ -412,6 +413,7 @@ public class AndroidGL20 implements GL20 {
         AndroidOpenGLES.glBlendFuncSeparate(srcRGB, dstRGB, srcAlpha, dstAlpha);
     }
     public void glBufferData(int target, int size, Buffer data, int usage) {
+        data = BufferAddressUtils.uploadRange(data);
         if (data instanceof ByteBuffer || data == null)
             AndroidOpenGLES.glBufferData(target, size, (ByteBuffer)data, usage);
         else if (data instanceof IntBuffer)
@@ -424,6 +426,7 @@ public class AndroidGL20 implements GL20 {
             AndroidOpenGLES.glBufferData(target, size, (ShortBuffer)data, usage);
     }
     public void glBufferSubData(int target, int offset, int size, Buffer data) {
+        data = BufferAddressUtils.uploadRange(data);
         if (data instanceof ByteBuffer || data == null)
             AndroidOpenGLES.glBufferSubData(target, offset, size, (ByteBuffer)data);
         else if (data instanceof IntBuffer)
