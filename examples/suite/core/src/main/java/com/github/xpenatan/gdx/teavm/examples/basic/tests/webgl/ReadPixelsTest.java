@@ -5,11 +5,13 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.GL30;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.HdpiUtils;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.BufferUtils;
+import com.github.xpenatan.gdx.teavm.examples.shared.ExampleProof;
 import java.nio.ByteBuffer;
 
 /**
@@ -34,18 +36,12 @@ public class ReadPixelsTest implements ApplicationListener {
     }
 
     public void readPixel(int x, int y) {
-        float windowH = Gdx.graphics.getHeight();
-        int x1 = x;
-        int y1 = y;
-        y1 = (int)(windowH - y1);
-
-        int w = 1;
-        int h = 1;
-
-        int sizeBytes = w * h * 4;
-        final ByteBuffer pixelBuffer = BufferUtils.newByteBuffer(sizeBytes);
-
-        Gdx.gl.glReadPixels(x1, y1, 1, 1, GL30.GL_RGBA, GL30.GL_UNSIGNED_BYTE, pixelBuffer);
+        int width = Gdx.graphics.getBackBufferWidth();
+        int height = Gdx.graphics.getBackBufferHeight();
+        int pixelX = MathUtils.clamp(HdpiUtils.toBackBufferX(x), 0, width - 1);
+        int pixelY = height - 1 - MathUtils.clamp(HdpiUtils.toBackBufferY(y), 0, height - 1);
+        ByteBuffer pixelBuffer = BufferUtils.newByteBuffer(4);
+        Gdx.gl.glReadPixels(pixelX, pixelY, 1, 1, GL20.GL_RGBA, GL20.GL_UNSIGNED_BYTE, pixelBuffer);
         byte r = pixelBuffer.get(0);
         byte g = pixelBuffer.get(1);
         byte b = pixelBuffer.get(2);
@@ -72,7 +68,11 @@ public class ReadPixelsTest implements ApplicationListener {
         batch.draw(badlogic, 0, 0);
         batch.end();
 
-        readPixel(Gdx.input.getX(), Gdx.input.getY());
+        if (ExampleProof.isCapturing()) {
+            readPixel(Gdx.graphics.getWidth() / 4, Gdx.graphics.getHeight() / 2);
+        } else {
+            readPixel(Gdx.input.getX(), Gdx.input.getY());
+        }
     }
 
     @Override
