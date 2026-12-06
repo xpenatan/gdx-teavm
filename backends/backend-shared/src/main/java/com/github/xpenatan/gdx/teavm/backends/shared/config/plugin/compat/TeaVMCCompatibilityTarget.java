@@ -23,6 +23,7 @@ public final class TeaVMCCompatibilityTarget extends DelegatingTeaVMTarget {
     }
 
     public static void install(TeaVMHost host) {
+        host.add(new DirectBufferLiveness());
         TeaVMTargetInstaller.install(host, TeaVMCCompatibilityTarget.class, TeaVMCCompatibilityTarget::new);
     }
 
