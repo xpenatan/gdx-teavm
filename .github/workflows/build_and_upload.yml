@@ -10,16 +10,79 @@ on:
         required: true
         type: boolean
 
-env:
-  CENTRAL_PORTAL_USERNAME: ${{ secrets.CENTRAL_PORTAL_USERNAME }}
-  CENTRAL_PORTAL_PASSWORD: ${{ secrets.CENTRAL_PORTAL_PASSWORD }}
-  SIGNING_KEY: ${{ secrets.PGP_SECRET }}
-  SIGNING_PASSWORD: ${{ secrets.PGP_PASSPHRASE }}
-
 jobs:
+  suite:
+    name: Example suite (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [js, wasm, teavm_c]
+    env:
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx3g
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 17
+      - name: Install desktop TeaVM C build dependencies
+        if: matrix.target == 'teavm_c'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libgl1-mesa-dev libwayland-dev libxkbcommon-dev pkg-config xorg-dev
+          echo "CC=clang" >> "$GITHUB_ENV"
+          echo "CXX=clang++" >> "$GITHUB_ENV"
+      - name: Build the complete suite at each pushed commit
+        env:
+          BEFORE: ${{ github.event.before }}
+          TARGET: ${{ matrix.target }}
+        shell: bash
+        run: |
+          commits="$GITHUB_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == push && -n "$BEFORE" && ! "$BEFORE" =~ ^0+$ ]]; then
+            git cat-file -e "$BEFORE^{commit}" || git fetch origin "$BEFORE"
+            commits=$(git rev-list --reverse "$BEFORE..$GITHUB_SHA")
+          fi
+          status=0
+          for sha in ${commits:-$GITHUB_SHA}; do
+            echo "::group::Build $TARGET at $sha"
+            git checkout --detach "$sha"
+            if ! bash ./gradlew ":examples:suite:examples_build_$TARGET" --console=plain; then
+              echo "::error::Suite build failed for $TARGET at $sha"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          git checkout --detach "$GITHUB_SHA"
+          exit "$status"
+      - name: Check web compiler profiles and configuration-cache reuse
+        if: matrix.target != 'teavm_c'
+        env:
+          TARGET: ${{ matrix.target }}
+        run: python3 examples/suite/check_web_matrix.py --target "$TARGET"
+      - name: Upload web matrix reports
+        if: ${{ !cancelled() && matrix.target != 'teavm_c' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-matrix-${{ matrix.target }}
+          path: examples/suite/build/reports/web-matrix/
+          if-no-files-found: ignore
+
   build_linux:
     name: Build Linux
+    needs: suite
     runs-on: ubuntu-latest
+    env:
+      CENTRAL_PORTAL_USERNAME: ${{ secrets.CENTRAL_PORTAL_USERNAME }}
+      CENTRAL_PORTAL_PASSWORD: ${{ secrets.CENTRAL_PORTAL_PASSWORD }}
+      SIGNING_KEY: ${{ secrets.PGP_SECRET }}
+      SIGNING_PASSWORD: ${{ secrets.PGP_PASSPHRASE }}
     steps:
       - name: Cancel Previous Runs
         uses: styfle/cancel-workflow-action@0.13.1

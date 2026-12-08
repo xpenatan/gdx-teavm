@@ -47,7 +47,7 @@ class ExamplePlatform(private val project: Project, val family: String) {
         }
     }
 
-    fun dist(target: String) = suite.layout.buildDirectory.dir("dist/$target/${catalog.scope}")
+    fun dist(target: String) = catalog.dist(target)
 
     fun manualBuilder(main: String, vararg actions: String) {
         val classpath = project.extensions.getByType<SourceSetContainer>().getByName("main").runtimeClasspath

@@ -37,6 +37,28 @@ Web verification uses the JDK, a local HTTP server and an installed Chrome, Chro
 
 The checker runs through the selected cases, prints each outcome and returns a failing Gradle result if any case fails. It prints the path to `TEST-examples.xml` under `examples/suite/build/reports/examples/`. Each executed case has a console log and browser failures also capture the canvas when available. A smoke check exercises creation, resize, five rendered frames and disposal. Cases with assertions can wait for work such as loading a model or generating a font. Physical input, listening tests and other manual checks are identified in the output.
 
+### Check web compiler configurations
+
+The matrix runs from the repository root with Python 3 and an installed Chrome, Chromium or Edge.
+
+```sh
+python examples/suite/check_web_matrix.py
+python examples/suite/check_web_matrix.py --target wasm --compiler in-process --cache on --profile strict
+```
+
+The full matrix checks 32 combinations. It builds JavaScript and Wasm both in the Gradle process and in a separate TeaVM process, with Gradle's configuration cache on and off, under each of these profiles.
+
+| Profile | Web compiler settings |
+| --- | --- |
+| `default` | Suite defaults, including no optimization and readable output |
+| `strict` | Strict runtime checks |
+| `release` | Balanced optimization and obfuscation |
+| `debug` | Debug information, source maps and copied sources |
+
+Each combination runs `basic/files` in the browser using assets produced by `stageExampleAssets`. Use `--example group/id` to select another automated case. Cache-enabled checks require one invocation to store the configuration and a second to reuse it and pass in the browser again. Each matrix run writes Gradle logs and JUnit reports per combination under `examples/suite/build/reports/web-matrix/`.
+
+The existing Gradle tasks also accept the compiler and profile options directly. For example, `./gradlew examples_check_js -Pexample=basic/files -PexampleWebCompiler=out-of-process -PexampleWebProfile=debug` builds and checks that configuration once. Its generated web app lives under `examples/suite/build/dist/js/basic/files/debug/out-of-process/webapp`.
+
 ### Include upstream libGDX tests
 
 Enable `includeGdxTests` and point `gdxSourcePath` at a libGDX checkout matching the pinned version. The same tasks also pick up the upstream catalog when `includeLibgdxSource` is enabled with a Gradle-compatible checkout. Stock libGDX 1.14.2 uses an older Gradle API. Use `includeGdxTests` with that tag to compile its test sources against the pinned libraries.
@@ -59,6 +81,8 @@ Each catalog lists its default `platforms`, `coverage` and focused `assets` at t
 Use `"coverage": "check"` for a listener that implements `ExampleCheck`, or `"coverage": "manual"` for an interactive case. The optional `runtimeFeatures` array enables setup such as FreeType script loading or VisUI skin resources. Declare external dependencies with `libs.*` and local modules with `project(...)` in the owning Gradle build.
 
 ## CI runtime proofs
+
+The main build workflow compiles the full first-party JavaScript, Wasm and desktop TeaVM C suites for every commit in a push to `master`, including intermediate commits in a multi-commit push. It also builds the pull request merge revision. Both web targets run the browser configuration matrix on the workflow revision and upload their logs and JUnit reports as `web-matrix-js` and `web-matrix-wasm`. The suite jobs gate publishing. [Main build workflow](../.github/workflows/build_and_upload.yml)
 
 The `Runtime Examples` workflow builds the first-party suite once per platform and starts each supported case from `suite/catalog.json` in a fresh process. It runs a desktop JVM reference and TeaVM C on Linux, macOS and Windows (GLFW), the Android emulator and the iOS Simulator.
 

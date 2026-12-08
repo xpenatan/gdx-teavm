@@ -14,7 +14,7 @@ enum class ExampleTarget(val platform: String, val buildTask: String) {
 
     fun application(catalog: ExampleCatalog): java.io.File {
         val suite = catalog.suite
-        val dist = suite.layout.buildDirectory.dir("dist/$id/${catalog.scope}").get().asFile
+        val dist = catalog.dist(id).get().asFile
         return when (this) {
             GLFW -> dist.resolve("c/release/app_debug" + if (System.getProperty("os.name").startsWith("Windows")) ".exe" else "")
             GRAALVM -> suite.tasks.getByPath("platforms:desktop:lwjgl3:nativeCompile").outputs.files.singleFile

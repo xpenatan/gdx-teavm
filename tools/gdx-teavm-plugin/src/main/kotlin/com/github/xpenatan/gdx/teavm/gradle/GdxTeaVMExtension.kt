@@ -344,6 +344,8 @@ open class GdxTeaVMExtension @Inject constructor(
     )
 
     internal fun toGlobalProperties(): Provider<Map<String, String>> {
+        // Gradle can cache this callback when an asset root comes from a task output.
+        // Keep it independent of the extension, which holds the Project.
         return assets.elements.zip(classpathAssets) { roots, resources ->
             linkedMapOf<String, String>().also { properties ->
                 putPathList(properties, ASSETS, roots.map { it.asFile.absolutePath })
@@ -462,20 +464,6 @@ open class GdxTeaVMExtension @Inject constructor(
         }
     }
 
-    private fun putPathList(properties: MutableMap<String, String>, key: String, values: Iterable<String>) {
-        val filtered = values.map(String::trim).filter(String::isNotEmpty)
-        if(filtered.isNotEmpty()) {
-            properties[key] = filtered.joinToString(File.pathSeparator)
-        }
-    }
-
-    private fun putTokenList(properties: MutableMap<String, String>, key: String, values: Iterable<String>) {
-        val filtered = values.map(String::trim).filter(String::isNotEmpty)
-        if(filtered.isNotEmpty()) {
-            properties[key] = filtered.joinToString(",")
-        }
-    }
-
     internal fun normalizeIosGraphicsApi(value: String): String {
         return when(value.trim().lowercase()) {
             "angle", "metalangle", "metal-angle" -> "angle"
@@ -525,6 +513,20 @@ open class GdxTeaVMExtension @Inject constructor(
         const val NATIVE_CMAKE_DEFINITIONS = "gdx.teavm.native.cmakeDefinitions"
         const val IOS_XCODE_PROJECT_DIR = "gdx.teavm.ios.xcode.projectDir"
         const val IOS_GRAPHICS_API = "gdx.teavm.ios.graphicsApi"
+    }
+}
+
+private fun putPathList(properties: MutableMap<String, String>, key: String, values: Iterable<String>) {
+    val filtered = values.map(String::trim).filter(String::isNotEmpty)
+    if(filtered.isNotEmpty()) {
+        properties[key] = filtered.joinToString(File.pathSeparator)
+    }
+}
+
+private fun putTokenList(properties: MutableMap<String, String>, key: String, values: Iterable<String>) {
+    val filtered = values.map(String::trim).filter(String::isNotEmpty)
+    if(filtered.isNotEmpty()) {
+        properties[key] = filtered.joinToString(",")
     }
 }
 

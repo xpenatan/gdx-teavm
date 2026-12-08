@@ -3,6 +3,8 @@ package examples
 import java.io.File
 import org.gradle.api.GradleException
 import org.gradle.api.Project
+import org.gradle.api.file.Directory
+import org.gradle.api.provider.Provider
 
 private fun supportsUpstream(platform: String) = platform == "web" || platform == "glfw"
 
@@ -28,6 +30,19 @@ class ExampleCatalog(project: Project) {
     }
     val selected = focused?.let { listOf(it) } ?: entries
     val scope = focused?.id ?: if (upstream == null) "local" else "with-gdx-tests"
+    val webProfile = project.providers.gradleProperty("exampleWebProfile").orNull?.also {
+        require(it in listOf("default", "strict", "release", "debug")) { "Unknown exampleWebProfile '$it'" }
+    }
+    val webCompiler = project.providers.gradleProperty("exampleWebCompiler").orNull?.also {
+        require(it in listOf("in-process", "out-of-process")) { "Unknown exampleWebCompiler '$it'" }
+    }
+
+    fun dist(target: String): Provider<Directory> {
+        val base = suite.layout.buildDirectory.dir("dist/$target/$scope")
+        if (target !in listOf("js", "wasm") || (webProfile == null && webCompiler == null)) return base
+        val variant = "${webProfile ?: "default"}/${webCompiler ?: "out-of-process"}"
+        return base.map { it.dir(variant) }
+    }
 
     fun supports(platform: String) = focused == null || focused.supports(platform)
     fun scopeFor(platform: String) = if (supportsUpstream(platform)) scope else focused?.id ?: "local"

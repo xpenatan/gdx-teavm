@@ -29,6 +29,19 @@ gdxTeaVM {
         optimization = OptimizationLevel.NONE
         obfuscated = false
         preservedClasses.addAll(examples.preservedClasses)
+        examples.catalog.webCompiler?.let { outOfProcess = it == "out-of-process" }
+        when (examples.catalog.webProfile) {
+            "strict" -> strict = true
+            "release" -> {
+                optimization = OptimizationLevel.BALANCED
+                obfuscated = true
+            }
+            "debug" -> {
+                debugInformation = true
+                sourceMap = true
+                sourceFilePolicy = SourceFilePolicy.COPY
+            }
+        }
     }
 
     js("suite") { outputDir.set(examples.dist("js")) }

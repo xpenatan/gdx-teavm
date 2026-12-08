@@ -30,8 +30,10 @@ fun JavaExec.verifyExamples(targets: List<ExampleTarget>) {
 
     val reportGroup = targets.joinToString("-") { it.id }
     val scope = targets.singleOrNull()?.let { catalog.scopeFor(it.platform) } ?: catalog.scope
+    val reportDir = providers.gradleProperty("exampleReportDir").orNull?.let { file(it) }
+        ?: catalog.suite.layout.buildDirectory.dir("reports/examples/$reportGroup/$scope").get().asFile
     args(
-        catalog.suite.layout.buildDirectory.dir("reports/examples/$reportGroup/$scope").get().asFile,
+        reportDir,
         providers.gradleProperty("exampleTimeout").getOrElse("90"),
         providers.gradleProperty("exampleBrowser").getOrElse("")
     )
