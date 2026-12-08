@@ -24,7 +24,6 @@ jobs:
           - {platform: jvm, runner: ubuntu-latest, name: JVM reference}
           - {platform: linux, runner: ubuntu-latest, name: TeaVM C Linux}
           - {platform: windows, runner: windows-latest, name: TeaVM C Windows}
-          - {platform: macos, runner: macos-15, name: TeaVM C macOS}
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
       GALLIUM_DRIVER: llvmpipe
@@ -60,26 +59,6 @@ jobs:
         run: |
           ldd "$NATIVE_DIST/c/release/app_debug" | tee dependencies.txt
           if grep -Eiq 'lib(glfw|glew)' dependencies.txt; then exit 1; fi
-      - name: Check out the macOS GLFW software-renderer fallback
-        if: runner.os == 'macOS'
-        uses: actions/checkout@v7
-        with:
-          repository: glfw/glfw
-          ref: 0ff9822c38e2023543efae005cf222b7f38833b1 # glfw/glfw#2571
-          path: build/glfw-runtime-source
-          persist-credentials: false
-      - name: Build and verify the macOS native executable
-        if: runner.os == 'macOS'
-        run: |
-          set -euo pipefail
-          ./gradlew :examples:suite:platforms:desktop:teavm-c:gdx_teavm_glfw_suite_generate
-          cmake -S "$NATIVE_DIST" -B "$NATIVE_DIST/build/pinned" -DCMAKE_BUILD_TYPE=Debug
-          cmake --build "$NATIVE_DIST/build/pinned" --target glfw gdx_teavm_glew --parallel 3
-          cmake -S "$NATIVE_DIST" -B "$NATIVE_DIST/build/runtime" -DCMAKE_BUILD_TYPE=Debug \
-            -DFETCHCONTENT_SOURCE_DIR_GDX_TEAVM_GLFW="$GITHUB_WORKSPACE/build/glfw-runtime-source"
-          cmake --build "$NATIVE_DIST/build/runtime" --config Debug --parallel 3
-          otool -L "$NATIVE_DIST/c/release/app_debug" | tee dependencies.txt
-          if grep -Eiq 'lib(glfw|glew)' dependencies.txt; then exit 1; fi
       - name: Install Windows Mesa
         if: runner.os == 'Windows'
         id: mesa
@@ -108,17 +87,12 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: python .github/scripts/runtime-proof.py windows runtime-proof
-      - name: Capture every supported case on Linux or macOS
-        if: runner.os != 'Windows'
+      - name: Capture every supported case on Linux
+        if: runner.os == 'Linux'
         shell: bash
         env:
           PLATFORM: ${{ matrix.platform }}
-        run: |
-          if [[ "$RUNNER_OS" == Linux ]]; then
-            xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" python3 .github/scripts/runtime-proof.py "$PLATFORM" runtime-proof
-          else
-            python3 .github/scripts/runtime-proof.py "$PLATFORM" runtime-proof
-          fi
+        run: xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" python3 .github/scripts/runtime-proof.py "$PLATFORM" runtime-proof
       - uses: ./.github/actions/runtime-captures
         if: always()
         with:
@@ -179,11 +153,11 @@ jobs:
           platform: android
           operation: save
 
-  ios:
+  apple:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
-    name: TeaVM C iOS Simulator suite
+    name: TeaVM C macOS and iOS Simulator suites
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
         with:
@@ -192,11 +166,51 @@ jobs:
         with:
           distribution: zulu
           java-version: 17
-      - name: Build the complete simulator app
+      - name: Prepare the Gradle wrapper for both suites
+        id: prepare
+        run: chmod +x ./gradlew
+
+      - name: Check out the macOS GLFW software-renderer fallback
+        uses: actions/checkout@v7
+        with:
+          repository: glfw/glfw
+          ref: 0ff9822c38e2023543efae005cf222b7f38833b1 # glfw/glfw#2571
+          path: build/glfw-runtime-source
+          persist-credentials: false
+      - name: Build and verify the macOS native executable
+        env:
+          NATIVE_DIST: examples/suite/build/dist/glfw/local
         run: |
-          chmod +x ./gradlew
-          ./gradlew :examples:suite:platforms:ios:gdx_teavm_ios_build_simulator
+          set -euo pipefail
+          ./gradlew :examples:suite:platforms:desktop:teavm-c:gdx_teavm_glfw_suite_generate
+          cmake -S "$NATIVE_DIST" -B "$NATIVE_DIST/build/pinned" -DCMAKE_BUILD_TYPE=Debug
+          cmake --build "$NATIVE_DIST/build/pinned" --target glfw gdx_teavm_glew --parallel 3
+          cmake -S "$NATIVE_DIST" -B "$NATIVE_DIST/build/runtime" -DCMAKE_BUILD_TYPE=Debug \
+            -DFETCHCONTENT_SOURCE_DIR_GDX_TEAVM_GLFW="$GITHUB_WORKSPACE/build/glfw-runtime-source"
+          cmake --build "$NATIVE_DIST/build/runtime" --config Debug --parallel 3
+          otool -L "$NATIVE_DIST/c/release/app_debug" | tee dependencies.txt
+          if grep -Eiq 'lib(glfw|glew)' dependencies.txt; then exit 1; fi
+      - name: Capture every supported macOS case
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GALLIUM_DRIVER: llvmpipe
+          LP_NUM_THREADS: '2'
+          ALSOFT_DRIVERS: 'null'
+        run: python3 .github/scripts/runtime-proof.py macos runtime-proof
+      - name: Save macOS captures
+        if: always()
+        uses: ./.github/actions/runtime-captures
+        with:
+          platform: macos
+          operation: save
+
+      # Run the simulator even if the desktop suite failed on this runner.
+      - name: Build the complete simulator app
+        id: simulator
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: ./gradlew :examples:suite:platforms:ios:gdx_teavm_ios_build_simulator
       - name: Build and link the unsigned iPhone app
+        if: ${{ !cancelled() && steps.simulator.outcome == 'success' }}
         working-directory: examples/suite/platforms/ios/build/local
         run: |
           xcodebuild -quiet -project dist/ios/xcode/GdxTeaVMIOSSpike.xcodeproj \
@@ -206,8 +220,10 @@ jobs:
           xcrun lipo "$app/GdxTeaVMIOSSpike" -verify_arch arm64
           xcrun vtool -show-build "$app/GdxTeaVMIOSSpike" | grep -Ei '^[[:space:]]*platform[[:space:]]+ios[[:space:]]*$'
       - name: Capture every supported case on the simulator
+        if: ${{ !cancelled() && steps.simulator.outcome == 'success' }}
         run: python3 .github/scripts/runtime-proof.py ios runtime-proof --ios-model "iPhone 16e" --app examples/suite/platforms/ios/build/local/xcode-derived/ios/Build/Products/Debug-iphonesimulator/GdxTeaVMIOSSpike.app
-      - uses: ./.github/actions/runtime-captures
+      - name: Save iOS Simulator captures
+        uses: ./.github/actions/runtime-captures
         if: always()
         with:
           platform: ios
@@ -216,7 +232,7 @@ jobs:
   merge-runtime-proofs:
     name: Compare TeaVM C with the JVM and publish proof
     if: ${{ always() && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
-    needs: [desktop, android, ios]
+    needs: [desktop, android, apple]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
