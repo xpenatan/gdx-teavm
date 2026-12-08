@@ -65,6 +65,8 @@ jobs:
         if: matrix.target != 'teavm_c'
         env:
           TARGET: ${{ matrix.target }}
+          # Ubuntu provides a sandbox profile for the packaged Chrome installation.
+          ORG_GRADLE_PROJECT_exampleBrowser: /usr/bin/google-chrome
         run: python3 examples/suite/check_web_matrix.py --target "$TARGET"
       - name: Upload web matrix reports
         if: ${{ !cancelled() && matrix.target != 'teavm_c' }}
